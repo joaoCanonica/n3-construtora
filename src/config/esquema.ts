@@ -1,0 +1,81 @@
+import { z } from 'astro/zod';
+
+export const campoDe = <T extends z.ZodType>(tipo: T) =>
+  z
+    .object({
+      v: tipo.nullable(),
+      s: z.enum(['confirmado', 'aviso', 'bloqueante']),
+      fonte: z.string().trim().min(1, 'Todo dado precisa de fonte'),
+    })
+    .refine((c: { s: string; v?: unknown }) => c.s !== 'confirmado' || c.v !== null, 'Campo confirmado não pode estar vazio');
+
+/** AAAA-MM quando só o mês é seguro, AAAA-MM-DD quando o dia tem fonte. */
+export const dataParcial = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?$/, 'Use AAAA-MM ou AAAA-MM-DD');
+
+const arquivo = z.string().regex(/^(src\/assets|public)\//, 'Use o caminho a partir da raiz do projeto');
+
+export const marco = z.object({
+  data: dataParcial,
+  titulo: z.string().min(1),
+  texto: z.string().min(1),
+  imagem: arquivo.optional(),
+  video: arquivo.optional(),
+  previsto: z.boolean().default(false),
+});
+
+const metros = z.number().positive();
+
+export const empreendimento = z
+  .object({
+    id: z.string().regex(/^[a-z0-9-]+$/),
+    nome: z.string().min(1),
+    cidade: campoDe(z.string().min(1)),
+    bairro: campoDe(z.string().min(1)).optional(),
+    endereco: campoDe(z.string().min(1)).optional(),
+    situacao: campoDe(z.enum(['entregue', 'em-obra', 'lancamento'])),
+    /** Ano da entrega. Obra ainda não entregue usa previsaoEntrega. */
+    ano: campoDe(z.number().int().min(2010)).optional(),
+    unidades: campoDe(z.number().int().positive()),
+    areaMin: campoDe(metros).optional(),
+    areaMax: campoDe(metros).optional(),
+    registroIncorporacao: campoDe(z.string().min(1)).optional(),
+    cartorio: campoDe(z.string().min(1)).optional(),
+    previsaoEntrega: campoDe(dataParcial).optional(),
+    marcos: z.array(campoDe(marco)).default([]),
+    galeria: z.array(arquivo).default([]),
+  })
+  .superRefine((e, ctx) => {
+    const entregue = e.situacao.s === 'confirmado' && e.situacao.v === 'entregue';
+    if (!entregue) {
+      // Lei 4.591/64, art. 32, § 3º: sem registro e cartório não há oferta.
+      for (const chave of ['registroIncorporacao', 'cartorio', 'previsaoEntrega'] as const) {
+        if (!e[chave]) {
+          ctx.addIssue({ code: 'custom', path: [chave], message: `${e.nome} não foi entregue: ${chave} é obrigatório` });
+        }
+      }
+      for (const chave of ['registroIncorporacao', 'cartorio'] as const) {
+        if (e[chave]?.s === 'aviso') {
+          ctx.addIssue({ code: 'custom', path: [chave], message: `${chave} só pode ser confirmado ou bloqueante` });
+        }
+      }
+    }
+    if (e.areaMin?.v && e.areaMax?.v && e.areaMin.v > e.areaMax.v) {
+      ctx.addIssue({ code: 'custom', path: ['areaMax'], message: 'areaMax menor que areaMin' });
+    }
+  });
+
+export type EntradaEmpreendimento = z.input<typeof empreendimento>;
+
+/** `empreendimento` vira referência à coleção em src/content.config.ts. */
+export const unidade = z.object({
+  codigo: z.string().min(1),
+  final: z.number().int().positive(),
+  andar: z.number().int().positive(),
+  area: metros,
+  plantaId: z.string().min(1),
+  /** Vazio quando a unidade não dá para a fachada da frente. */
+  janelaId: z.string().min(1).nullable(),
+  situacao: z.enum(['disponivel', 'reservada', 'vendida']),
+  preco: z.number().positive().optional(),
+  fonte: z.string().min(1),
+});

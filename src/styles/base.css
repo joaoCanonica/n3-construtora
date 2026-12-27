@@ -1,0 +1,65 @@
+/* Base mínima. Tokens, fontes e componentes entram no Prompt 1. */
+:root {
+  --verde: #14302a;
+  --ouro: #c9a867;
+  --noite: #0d221d;
+  --papel: #f3f2ed;
+  --manha: #d9dfdc;
+  --margem: clamp(20px, 5vw, 84px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--manha);
+  color: var(--verde);
+  font: 400 1.0625rem/1.6 system-ui, sans-serif;
+}
+
+h1 {
+  font-weight: 300;
+  font-size: clamp(3.2rem, 7.4vw, 7.8rem);
+  line-height: 0.98;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+.pular {
+  position: absolute;
+  z-index: 100;
+  top: 0;
+  left: 0;
+  padding: 14px 20px;
+  background: var(--noite);
+  color: #fff;
+  transform: translateY(-110%);
+}
+
+.pular:focus {
+  transform: none;
+  outline-offset: -4px;
+}

@@ -1,14 +1,26 @@
 # N3 Construtora
 
-Branch `site`: material pronto para o Claude Code (cerca de 8 MB).
+Site da N3 Construtora e Incorporadora, feito pela WAXLO em Astro.
 
-- `docs/` investigação, mapa de mídia e pacote de prompts (comece por `N3_PACOTE_PROMPTS_CODE.md`)
-- `prototipo/n3-prototipo.html` abre com dois cliques
-- `src/assets/` marca em SVG, imagens e plantas limpas
-- `public/video/` clipes de obra sem som
+```bash
+pnpm install
+pnpm dev
+```
 
-Os arquivos originais do Instagram (437 MB) estão na branch `main`. Não precisa clonar:
+- `pnpm check` confere tipos, testes e manifesto de mídia.
+- `pnpm build` é produção. **Falha de propósito** enquanto houver dado bloqueante em `src/config`, e mostra a lista.
+- `pnpm build:previa` gera o site com `noindex`, para mostrar à N3 antes de tudo estar confirmado. Os previews da Vercel usam esse modo sozinhos.
 
-    git clone --single-branch -b site https://github.com/joaoCanonica/n3-construtora.git
+Regras do projeto e mapa do código: `CLAUDE.md`. Sequência do trabalho: `docs/N3_PACOTE_PROMPTS_CODE.md`.
 
-Na Vercel, use `site` como Production Branch.
+## Confirmar um dado
+
+Em `src/config`, troque `bloqueante(null, ...)` ou `aviso(...)` por `confirmado(valor, 'de onde veio')`.
+
+## Pôr uma foto ou vídeo
+
+Copie o arquivo para `src/assets` ou `public/video` e rode `pnpm midia`. Ele entra travado em `media.manifest.json` até ter origem, texto alternativo e, se alguém for reconhecível, autorização.
+
+## O que não é do site
+
+`docs/`, `prototipo/`, `assets/`, `videos/` e `n3-repo-kit/` são material de trabalho e não vão para o deploy.

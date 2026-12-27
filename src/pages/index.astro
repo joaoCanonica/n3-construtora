@@ -1,0 +1,98 @@
+---
+// Página provisória da fundação. A abertura CABE entra no Prompt 2 e a home no Prompt 3.
+import { Image } from 'astro:assets';
+import { getEntry } from 'astro:content';
+import planta from '../assets/plantas/casablanca-areas.webp';
+import { publico } from '../config/campo.ts';
+import Base from '../layouts/Base.astro';
+import { linkWhatsApp } from '../lib/contato.ts';
+import { AVISO_RENDER, midia } from '../lib/midia.ts';
+
+const casablanca = await getEntry('empreendimentos', 'casablanca');
+if (!casablanca) throw new Error('Casablanca não está em src/config/empreendimentos.ts');
+
+const { nome, ...dados } = casablanca.data;
+const unidades = publico(dados.unidades);
+const areaMin = publico(dados.areaMin);
+const areaMax = publico(dados.areaMax);
+const previsao = publico(dados.previsaoEntrega);
+const entrega =
+  previsao &&
+  new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
+    new Date(`${previsao.slice(0, 7)}-01T00:00:00Z`),
+  );
+const fotoPlanta = midia('src/assets/plantas/casablanca-areas.webp');
+---
+
+<Base
+  titulo="Lofts em Tijucas"
+  descricao="A N3 constrói lofts e apartamentos de 1 quarto em Tijucas, Santa Catarina. Conheça o Residencial Casablanca, em obra no bairro Universitário."
+>
+  <div class="abertura">
+    <div>
+      <h1>Cabe uma vida inteira.</h1>
+      <p>Este é o loft do {nome}, em Tijucas, medido na planta.</p>
+      <p>
+        {unidades && areaMin && areaMax && `São ${unidades} lofts, de ${areaMin} a ${areaMax} m². `}
+        {publico(dados.situacao) === 'em-obra' && 'O prédio está em obra. '}
+        {entrega && `Entrega prevista para ${entrega}.`}
+      </p>
+      <a class="acao" href={linkWhatsApp({ tipo: 'empreendimento', nome })}>Falar com a N3</a>
+    </div>
+    <figure>
+      <Image src={planta} alt={fotoPlanta.alt} loading="eager" fetchpriority="high" />
+      {fotoPlanta.ilustrativa && <figcaption>{AVISO_RENDER}</figcaption>}
+    </figure>
+  </div>
+</Base>
+
+<style>
+  .abertura {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    align-items: center;
+    gap: clamp(36px, 6vw, 104px);
+    min-height: 100svh;
+    padding: clamp(48px, 8vh, 96px) var(--margem);
+  }
+
+  p {
+    max-width: 29rem;
+    margin-top: 1.3rem;
+  }
+
+  .acao {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    margin-top: 1.7rem;
+    padding: 0.7em 1.35em;
+    border-radius: 3px;
+    background: var(--verde);
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .acao:focus-visible {
+    outline-color: var(--verde);
+  }
+
+  img {
+    width: auto;
+    max-height: 72svh;
+    margin-inline: auto;
+  }
+
+  figcaption {
+    margin-top: 12px;
+    font-size: 0.875rem;
+    text-align: center;
+  }
+
+  @media (max-width: 820px) {
+    .abertura {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

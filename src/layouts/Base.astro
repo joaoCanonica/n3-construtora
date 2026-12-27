@@ -1,0 +1,47 @@
+---
+import '../styles/base.css';
+import FaixaPendencias from '../components/FaixaPendencias.astro';
+import { empresa } from '../config/empresa.ts';
+import { ehPrevia } from '../lib/ambiente.ts';
+
+interface Props {
+  titulo: string;
+  descricao: string;
+  /** Página pronta que ainda não deve aparecer no Google. */
+  semIndice?: boolean;
+}
+
+const { titulo, descricao, semIndice = false } = Astro.props;
+const tituloCompleto = titulo.includes(empresa.nome) ? titulo : `${titulo} | ${empresa.nome}`;
+const canonica = Astro.site ? new URL(Astro.url.pathname, Astro.site) : null;
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{tituloCompleto}</title>
+    <meta name="description" content={descricao} />
+    {(semIndice || ehPrevia()) && <meta name="robots" content="noindex, nofollow" />}
+    {canonica && <link rel="canonical" href={canonica} />}
+    <meta name="theme-color" content="#D9DFDC" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content={empresa.nome} />
+    <meta property="og:title" content={tituloCompleto} />
+    <meta property="og:description" content={descricao} />
+    {canonica && <meta property="og:url" content={canonica} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+    {import.meta.env.DEV && <FaixaPendencias />}
+    <slot name="topo" />
+    <main id="conteudo" tabindex="-1">
+      <slot />
+    </main>
+    <slot name="rodape" />
+  </body>
+</html>
