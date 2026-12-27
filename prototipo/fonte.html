@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>N3 Construtora · protótipo</title>
+<link rel="icon" href="@@favicon">
+<style>
+@font-face{font-family:Alegreya Sans;src:url(@@as300) format("woff2");font-weight:300;font-display:swap}
+@font-face{font-family:Alegreya Sans;src:url(@@as400) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Red Hat Text;src:url(@@rht) format("woff2");font-weight:300 700;font-display:swap}
+:root{--noite:#0D221D;--verde:#14302A;--ouro:#C9A867;--ouro-t:#7A5F2C;--manha:#E3E8E2;--papel:#F3F2ED;--tinta:#14302A;--apoio:#47605A;--gx:clamp(20px,5vw,84px)}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:auto}
+body{background:var(--noite);color:var(--tinta);font:400 1.0625rem/1.6 "Red Hat Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.num{font-family:"Alegreya Sans",sans-serif;font-weight:300;font-feature-settings:"lnum","kern";letter-spacing:-.018em;line-height:.98;text-wrap:balance}
+a{color:inherit}a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+.cta{display:inline-flex;align-items:center;min-height:48px;padding:.7em 1.35em;background:var(--verde);color:#fff;text-decoration:none;font-weight:600;border:0;border-radius:3px;font-family:inherit;font-size:1rem;cursor:pointer;transition:background .25s}
+.cta:hover{background:#21483F}.cta.claro{background:var(--ouro);color:#0D221D}.cta.claro:hover{background:#DDBE80}
+#topo{position:fixed;z-index:9;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px var(--gx);color:var(--tinta);transition:color .4s,transform .4s}
+#topo.claro{color:#fff}#topo.some{transform:translateY(-110%)}
+#topo svg{height:44px;display:block}#topo nav{display:flex;gap:28px;align-items:center;font-weight:500;font-size:1rem}
+#topo nav a:not(.cta){text-decoration:none;padding:10px 0}#topo nav a:not(.cta):hover{text-decoration:underline;text-underline-offset:6px}
+#topo.claro .cta{background:var(--ouro);color:#0D221D}
+#dia{position:relative;height:1050vh}
+#cena{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;--ceu:var(--manha);background:var(--ceu);color:var(--tinta)}
+#cena.noite{color:#F4F1E8}
+#nevoa{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,var(--ceu) 0,var(--ceu) 24%,transparent 56%),linear-gradient(0deg,var(--ceu) 4%,transparent 24%),linear-gradient(180deg,var(--ceu) 7%,transparent 24%)}
+#reserva{position:absolute;right:12vw;top:50%;transform:translateY(-54%);height:62vh}
+#reserva[hidden]{display:none}
+#c3{position:absolute;inset:0;width:100%;height:100%;display:block}
+.passo{position:absolute;z-index:3;left:var(--gx);top:50%;transform:translateY(-46%);width:min(31rem,38vw);opacity:0;visibility:hidden;transition:opacity .45s,visibility .45s}
+.passo.on{opacity:1;visibility:visible}
+.passo h1{font-size:clamp(3.4rem,7.4vw,7.8rem)}.passo h2{font-size:clamp(3rem,6vw,6.2rem)}
+.passo p{margin-top:1.3rem;font-size:clamp(1.0625rem,1.2vw,1.2rem);max-width:29rem}
+.passo .cta{margin-top:1.7rem}
+#relogio{position:absolute;z-index:3;left:var(--gx);top:108px;transition:opacity .3s}
+#relogio .num{font-size:clamp(2.6rem,4.6vw,4.6rem);line-height:1;font-variant-numeric:tabular-nums}
+#relogio span{display:block;margin-top:.35rem;font-weight:500}
+#horas{position:absolute;z-index:4;left:var(--gx);right:var(--gx);bottom:58px;display:flex;border-top:1px solid currentColor;transition:opacity .3s}
+#horas button{flex:1;text-align:left;background:none;border:0;color:inherit;font:500 .95rem/1.3 "Red Hat Text";padding:14px 8px 8px 0;min-height:48px;cursor:pointer;position:relative;opacity:.72}
+#horas button:hover,#horas button[aria-current=true]{opacity:1}
+#horas button::before{content:"";position:absolute;top:-2px;left:0;height:3px;width:100%;background:currentColor;transform:scaleX(var(--p,0));transform-origin:left}
+#nota{position:absolute;z-index:3;left:var(--gx);right:var(--gx);bottom:20px;font-size:.875rem;transition:opacity .3s}
+.fora{opacity:0!important;pointer-events:none;visibility:hidden}
+#fac{position:absolute;inset:0;z-index:2;opacity:0;overflow:hidden;background:@@ceunoite;pointer-events:none}
+#fac.on{pointer-events:auto}
+#quadro{position:absolute;left:50%;top:100%;transform-origin:0 0;will-change:transform}
+#quadro img{display:block;width:100%;height:100%}
+.jan{position:absolute;border:0;padding:0;background:rgba(18,34,48,.0);cursor:pointer;transition:background .35s}
+.jan::before{content:"";position:absolute;inset:-14px -6px}
+.jan.apagada{background:rgba(20,38,52,.86)}.jan:hover{box-shadow:0 0 0 2px var(--ouro)}
+.jan:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#lume{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#FFE2AE,#E9B469 70%,#B9803E);pointer-events:none}
+#fim{position:absolute;z-index:4;left:var(--gx);top:100px;width:calc(100% - 2*var(--gx));color:#fff;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}
+#fim.on{opacity:1;visibility:visible}#fim h2{font-size:clamp(2.6rem,4.4vw,4.6rem)}#fim p{margin-top:.6rem;max-width:44rem}
+#legFac{position:absolute;z-index:4;left:var(--gx);right:var(--gx);bottom:20px;color:#fff;font-size:.875rem;opacity:0;transition:opacity .4s;text-shadow:0 1px 6px #000a}#fim.on~#legFac{opacity:1}
+section.b{padding:clamp(84px,13vh,150px) var(--gx)}section.b>h2{font-size:clamp(2.7rem,5.2vw,5.2rem);max-width:15em}
+.lead{margin-top:1.2rem;max-width:39rem;font-size:1.125rem}
+#obra{background:var(--noite);color:#F4F1E8}
+#trilho{display:flex;gap:clamp(16px,1.6vw,26px);margin:56px calc(var(--gx)*-1) 0;padding:0 var(--gx) 22px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-left:var(--gx);scrollbar-color:var(--ouro) transparent;scrollbar-width:thin}
+.marco{flex:0 0 clamp(236px,20.5vw,330px);scroll-snap-align:start}
+.marco .im{aspect-ratio:4/5;overflow:hidden;background:#17352E;display:flex;align-items:flex-end;padding:18px}
+.marco img{width:100%;height:100%;object-fit:cover;display:block}.marco .im:has(img){padding:0}
+.marco .barra{height:3px;background:var(--ouro);margin:18px 0 14px;position:relative}
+.marco.falta .barra{background:repeating-linear-gradient(90deg,var(--ouro) 0 7px,transparent 7px 14px)}
+.marco h3{font-size:1.75rem;line-height:1.05}.marco time{display:block;font-weight:600;color:var(--ouro);margin-bottom:.35rem}.marco p{margin-top:.5rem;color:#C9D3CE;font-size:1rem}
+.marco .im .num{font-size:4.6rem;color:var(--ouro);line-height:.9}
+#conta{background:var(--papel)}
+.calc{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(36px,6vw,104px);margin-top:56px;align-items:start}
+.campo{padding:17px 0;border-bottom:1px solid #14302a2e}.campo label{display:flex;justify-content:space-between;gap:16px;font-weight:500}
+.campo output{font:400 1.5rem/1 "Alegreya Sans";font-feature-settings:"lnum";white-space:nowrap}
+.campo small{display:block;font-size:.9rem;color:var(--apoio);margin-top:2px}
+input[type=range]{width:100%;height:32px;margin-top:4px;accent-color:var(--verde);cursor:pointer}
+.res{background:var(--verde);color:#fff;padding:clamp(26px,3vw,46px);position:sticky;top:90px}
+.res .num{font-size:clamp(3.4rem,6vw,6rem);line-height:.95}.res dl{margin-top:26px;border-top:1px solid #ffffff40}
+.res dl div{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid #ffffff2b}.res dd{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.res p{margin-top:20px;font-size:.95rem;color:#D5DFDA}.res .cta{margin-top:24px}
+#raiz{background:var(--manha)}
+.raiz{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(36px,7vw,120px);align-items:end}
+.raiz h2{font-size:clamp(2.7rem,5.2vw,5.2rem)}.raiz ul{list-style:none;padding:0}.raiz li{display:grid;grid-template-columns:5.2rem 1fr;gap:18px;padding:16px 0;border-top:1px solid #14302a33}.raiz li b{font:400 1.6rem/1.1 "Alegreya Sans";font-feature-settings:"lnum"}
+#corretor{background:var(--ouro);color:#0D221D}.cor{display:flex;justify-content:space-between;align-items:end;gap:40px;flex-wrap:wrap}.cor h2{font-size:clamp(2.5rem,4.6vw,4.6rem);max-width:12em}.cor p{margin-top:1rem;max-width:34rem}
+footer{background:var(--noite);color:#C9D3CE;padding:64px var(--gx) 40px;font-size:.95rem}footer svg{height:120px;color:var(--ouro);display:block;margin-bottom:34px}footer p{max-width:52rem;margin-top:.7rem}
+#sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#entra{position:fixed;inset:0;z-index:20;background:var(--noite);display:grid;place-items:center;transition:transform .8s cubic-bezier(.7,0,.2,1);pointer-events:none}
+#entra.vai{transform:translateY(-100%)}#entra svg{height:min(26vh,200px);color:var(--ouro);overflow:visible}
+#entra path{clip-path:inset(100% 0 0 0);animation:sobe .7s cubic-bezier(.2,.8,.2,1) forwards}#entra path:nth-child(2){animation-delay:.14s}#entra path:nth-child(3){animation-delay:.28s}#entra path:nth-child(4){animation:abre .6s .5s ease-out forwards;clip-path:inset(0 100% 0 0)}
+@keyframes sobe{to{clip-path:inset(0)}}@keyframes abre{to{clip-path:inset(0)}}
+@media(max-width:820px){
+#topo{padding:14px 20px}#topo svg{height:32px}#topo nav a:not(.cta){display:none}#topo .cta{min-height:44px;padding:.5em 1em}
+.passo{top:auto;bottom:128px;transform:none;width:auto;right:20px}.passo h1{font-size:clamp(3.2rem,15vw,4.6rem)}.passo h2{font-size:clamp(2.8rem,12.5vw,4rem)}.passo p{margin-top:.8rem;font-size:1.0625rem;line-height:1.5}.passo .cta{margin-top:1rem}
+#reserva{right:50%;top:31%;transform:translate(50%,-50%);height:40vh}#nevoa{background:linear-gradient(0deg,var(--ceu) 34%,transparent 60%),linear-gradient(180deg,var(--ceu) 8%,transparent 24%)}
+#relogio{top:78px;left:20px;display:flex;align-items:baseline;gap:12px}#relogio .num{font-size:2.5rem}
+#horas{bottom:66px}#horas button{font-size:0;padding:0;min-height:44px}#nota{bottom:14px;line-height:1.35}
+#fim{top:84px;width:auto;right:20px}#fim h2{font-size:3rem}
+.calc,.raiz{grid-template-columns:1fr}.res{position:static}}
+@media(prefers-reduced-motion:reduce){#entra{display:none}*{transition-duration:.01ms!important}}
+</style></head><body>
+<div id="entra" aria-hidden="true"><svg viewBox="738 82 966 892" fill="currentColor"><path d="M738 486 846 416 1258 923 1240 974H1136L866 633V974H738Z"/><path d="M975 322 1102 235V620L975 456Z"/><path d="M1176 171 1303 82V234H1210V314H1303V870L1176 702Z"/><path d="M1220 923H1474C1566 905 1634 826 1634 735 1634 652 1579 585 1529 562 1487 545 1440 542 1393 539L1595 297H1226V247H1704L1499 494C1530 512 1561 521 1590 543 1645 588 1682 660 1682 735 1682 850 1602 956 1497 974H1200Z"/></svg></div>
+<header id="topo"><a href="#dia" aria-label="N3 Construtora, início">@@horizontal</a><nav aria-label="Principal"><a href="#obra">A obra</a><a href="#conta">Fazer a conta</a><a href="#corretor">Corretores</a><a class="cta" href="@@zap">Falar com a N3</a></nav></header>
+<main>
+<div id="dia"><div id="cena">
+<img id="reserva" src="@@planta" alt="Planta do loft: dormitório 11,25 m², living 17,90 m² e banheiro 3,64 m²" hidden>
+<canvas id="c3" aria-hidden="true"></canvas>
+<div id="nevoa"></div>
+<div id="fac"><div id="quadro"><img src="@@noite" alt="Fachada do Residencial Casablanca à noite, com as janelas acesas. Imagem ilustrativa." width="2200" height="1375"></div><div id="lume"></div></div>
+<section class="passo on" data-a="0" data-b=".085"><h1>Cabe uma vida inteira.</h1><p>Este é o loft do Residencial Casablanca, em Tijucas, medido na planta. Role a página e passe um dia dentro dele.</p></section>
+<section class="passo" data-a=".105" data-b=".225"><h2>Cabe café sem pressa.</h2><p>Bancada em L, com cuba, cooktop, tanque e lugar para a máquina. A janela fica em cima da pia.</p></section>
+<section class="passo" data-a=".245" data-b=".365"><h2>Cabe o trabalho.</h2><p>A bancada entre a cozinha e a sala vira escritório até o fim da tarde. Para quem estuda, a Univali fica a poucas quadras.</p></section>
+<section class="passo" data-a=".385" data-b=".505"><h2>Cabe chegar em casa.</h2><p>Vaga coberta, elevador, porta. As compras sobem sem escada.</p></section>
+<section class="passo" data-a=".525" data-b=".645"><h2>Cabem os amigos.</h2><p>Sala integrada para quem vem sempre. Quando vier todo mundo, o salão de festas fica no térreo, mobiliado.</p></section>
+<section class="passo" data-a=".665" data-b=".775"><h2>Cabe silêncio.</h2><p>O dormitório tem 11,25 m² e porta. Armário em L, cama de casal, infraestrutura para ar-condicionado.</p></section>
+<div id="relogio" aria-hidden="true"><div class="num">06:40</div><span>Planta completa: 32,79 m²</span></div>
+<div id="horas" role="group" aria-label="Horas do dia"></div>
+<p id="nota">Modelo 3D ilustrativo, feito a partir da planta publicada pela N3. Áreas internas; metragem da unidade no quadro oficial.</p>
+<div id="fim"><h2>São 26 lofts. Escolha uma janela.</h2><p id="escolha" aria-live="polite">Toque numa janela para acender ou apagar. No site final, cada uma abre planta, metragem e situação da unidade.</p></div>
+<p id="legFac">Imagem ilustrativa. Render da N3, com ajuste noturno da WAXLO.</p>
+</div></div>
+
+<section class="b" id="obra"><h2>A obra, do jeito que ela está.</h2><p class="lead">O Casablanca fica na Rua Geraldo Rebelo, no bairro Universitário. A previsão de entrega informada é setembro de 2027. As datas abaixo são as que a própria N3 publicou.</p>
+<div id="trilho" tabindex="0" role="region" aria-label="Diário da obra">
+<article class="marco"><div class="im"><span class="num">04/25</span></div><div class="barra"></div><time>28 de abril de 2025</time><h3>Sapatas</h3><p>Concretagem da fundação.</p></article>
+<article class="marco"><div class="im"><img loading="lazy" src="@@laje1" alt="Vista aérea da concretagem da primeira laje do Casablanca"></div><div class="barra"></div><time>Junho de 2025</time><h3>Primeira laje</h3><p>Mais de 58 m³ de concreto.</p></article>
+<article class="marco"><div class="im"><img loading="lazy" src="@@laje2" alt="Segunda laje vista de cima, com a armação sendo concretada"></div><div class="barra"></div><time>23 de julho de 2025</time><h3>Segunda laje</h3><p>Mais de 60 m³ de concreto.</p></article>
+<article class="marco"><div class="im"><img loading="lazy" src="@@laje3" alt="Equipe na terceira laje, com o braço da bomba de concreto"></div><div class="barra"></div><time>Agosto de 2025</time><h3>Terceira laje</h3><p>Estrutura em 80%, segundo a N3.</p></article>
+<article class="marco"><div class="im"><img loading="lazy" src="@@laje4" alt="Vista aérea da última laje sendo concretada"></div><div class="barra"></div><time>Outubro de 2025</time><h3>Última laje</h3><p>O prédio chega à altura final.</p></article>
+<article class="marco"><div class="im"><img loading="lazy" src="@@porcelanato" alt="Mão sobre o porcelanato já assentado"></div><div class="barra"></div><time>Novembro de 2026</time><h3>Por dentro</h3><p>Porcelanato e gesso colocados. Paredes calfinadas.</p></article>
+<article class="marco falta"><div class="im"><span class="num">09/27</span></div><div class="barra"></div><time>Setembro de 2027</time><h3>Chaves</h3><p>Previsão de entrega.</p></article>
+</div></section>
+
+<section class="b" id="conta"><h2>Faça a conta com os seus números.</h2><p class="lead">Loft não é para todo mundo. Mexa nos valores e veja se faz sentido para você. Os que já estão preenchidos são só um exemplo, não são preço nem oferta da N3.</p>
+<div class="calc"><form id="f" onsubmit="return false">
+<div class="campo"><label for="v">Valor do imóvel <output id="ov"></output></label><input id="v" type="range" min="180000" max="450000" step="5000" value="270000"></div>
+<div class="campo"><label for="a">Aluguel por mês <output id="oa"></output></label><small>Em dezembro de 2026 havia anúncios de 1 quarto em Tijucas de R$ 1.500 a R$ 2.500.</small><input id="a" type="range" min="1000" max="3500" step="50" value="1900"></div>
+<div class="campo"><label for="m">Meses vazio por ano <output id="om"></output></label><input id="m" type="range" min="0" max="6" step="0.5" value="1"></div>
+<div class="campo"><label for="t">Taxa da imobiliária <output id="ot"></output></label><input id="t" type="range" min="0" max="20" step="1" value="10"></div>
+<div class="campo"><label for="c">Condomínio nos meses vazios <output id="oc"></output></label><input id="c" type="range" min="0" max="800" step="10" value="300"></div>
+<div class="campo"><label for="i">IPTU e manutenção por ano <output id="oi"></output></label><input id="i" type="range" min="0" max="5000" step="100" value="1200"></div>
+</form><div class="res" aria-live="polite"><div class="num" id="rl"></div><p style="margin-top:.4rem;font-size:1.05rem;color:#fff">sobra por mês, em média, antes do imposto de renda</p>
+<dl><div><dt>Por ano</dt><dd id="ra"></dd></div><div><dt>Sobre o valor do imóvel</dt><dd id="rp"></dd></div><div><dt>Sem descontar nada</dt><dd id="rb"></dd></div></dl>
+<p>Simulação simples. Não inclui valorização, financiamento, escritura, ITBI nem mobília, e não é promessa de rendimento.</p><a class="cta claro" id="env" href="#">Enviar esta conta no WhatsApp</a></div></div></section>
+
+<section class="b" id="raiz"><div class="raiz"><h2>Em 2010, o dono era o auxiliar da própria obra.</h2><ul>
+<li><b>2010</b><span>Fabrício e Luciane constroem o Bella Cassia, em Blumenau. São três unidades.</span></li><li><b>2014</b><span>Residencial Amanda Luiza, com cinco unidades. Amanda é o nome da filha do casal.</span></li><li><b>2020</b><span>Chegada a Tijucas, com o Tannat.</span></li><li><b>2021</b><span>Carménère, já em estilo loft.</span></li><li><b>2024</b><span>Entrega do Merlot. A N3 chega a 37 unidades entregues.</span></li><li><b>2026</b><span>Homenagem da ACIT/CDL Tijucas pelos 15 anos. Casablanca em acabamento.</span></li></ul></div></section>
+
+<section class="b" id="corretor"><div class="cor"><div><h2>Corretor, seu material fica aqui.</h2><p>Plantas, imagens, memorial e a situação da obra num lugar só, para você mandar ao cliente na hora.</p></div><a class="cta" href="@@zapcor">Pedir acesso</a></div></section>
+</main>
+<footer>@@logo<p>N3 Construtora e Incorporadora Ltda. · CNPJ 26.501.249/0001-74 · Rua Geraldo Rebelo, 1450, Universitário, Tijucas/SC · (47) 98830-6000</p><p>Registro de incorporação do Residencial Casablanca: a informar pela N3 antes da publicação.</p><p>Protótipo feito pela WAXLO. Conteúdo sujeito à aprovação da N3.</p></footer>
+<script type="module">
+import * as T from 'three';
+import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),seg=(x,a,b)=>cl((x-a)/(b-a)),ea=x=>x*x*(3-2*x),mix=(a,b,t)=>a+(b-a)*t;
+const parado=matchMedia('(prefers-reduced-motion: reduce)').matches,trilha=$('#dia'),cena=$('#cena');
+if(!parado)setTimeout(()=>$('#entra').classList.add('vai'),1350);
+// ---- horas
+const H=[[.0,6.67,'06:40','Planta completa: 32,79 m²','Acordar'],[.165,7.4,'07:25','Living com cozinha: 17,90 m²','Café'],[.305,14.5,'14:30','Living com cozinha: 17,90 m²','Trabalho'],[.445,18.2,'18:10','Entrada','Chegada'],[.585,20.5,'20:30','Living com cozinha: 17,90 m²','Amigos'],[.72,23.2,'23:10','Dormitório: 11,25 m²','Silêncio']];
+const hb=$('#horas');H.forEach((h,i)=>{const b=document.createElement('button');b.textContent=h[4];b.setAttribute('aria-label',h[2]+', '+h[4]);b.onclick=()=>scrollTo({top:trilha.offsetTop+(i?h[0]:0)*(trilha.offsetHeight-innerHeight),behavior:parado?'auto':'smooth'});hb.append(b)});
+const horaEm=p=>{for(let i=1;i<H.length;i++)if(p<=H[i][0]){const a=H[i-1],b=H[i],t=seg(p,a[0]+.045,b[0]-.03);return mix(a[1],b[1],ea(t))}return H.at(-1)[1]};
+const fmtH=h=>{h=Math.round(h*12)*5;return String(Math.floor(h/60)).padStart(2,'0')+':'+String(h%60).padStart(2,'0')};
+// ---- fachada
+const JX=[382,499,616,753,877,996],JW=[62,64,67,66,64,65],JY=[[284,284,270,271,284,284],[406,406,397,397,406,406],[529,529,523,524,529,529]],JH=45,ALVO=8;
+const Q=$('#quadro');JY.forEach((r,y)=>r.forEach((ty,x)=>{const b=document.createElement('button');b.className='jan';const n=y*6+x;b.style.cssText=`left:${JX[x]/14.4}%;top:${ty/9}%;width:${JW[x]/14.4}%;height:${(y==0&&(x==2||x==3)?46:x==1||x==3||x==4?37:44)/9}%`;b.setAttribute('aria-label',`Janela ${x+1} do ${3-y}º andar de lofts`);b.setAttribute('aria-pressed','true');b.onclick=()=>{const off=b.classList.toggle('apagada');b.setAttribute('aria-pressed',String(!off));$('#escolha').textContent=`${3-y}º andar de lofts, janela ${x+1}. A unidade certa entra aqui com o quadro de áreas e a tabela da N3.`};Q.append(b)}));
+function fachada(p){const z=seg(p,.79,.915),f=$('#fac');f.style.opacity=seg(p,.782,.815);const on=p>.925;f.classList.toggle('on',on);f.inert=!on;
+ const W=innerWidth,Hh=cena.clientHeight,mob=W<821,s0=Math.max(W/1440,Hh*(mob?.70:1)/900),w=1440*s0,h=900*s0;Q.style.width=w+'px';Q.style.height=h+'px';
+ const cx=(JX[2]+JW[2]/2)*s0,cy=(270+23)*s0,fx=mob?W/2-cx*1.05:(W-w)/2,fy=mob?Hh*.36:Math.max(Hh-h,62*s0),k=Math.exp(mix(Math.log(Math.max(W/(JW[2]*s0),Hh/(46*s0))*1.06),0,ea(z)));
+ const e=ea(z),px=mix(W/2-cx*k,fx+cx-cx*k,e),py=mix(Hh/2-cy*k,fy+cy-cy*k,e);Q.style.left=Q.style.top='0';Q.style.transform=`translate(${px}px,${py}px) scale(${k})`;$('#fim').classList.toggle('on',on);$('#lume').style.opacity=1-seg(p,.80,.855)}
+// ---- 3D
+let R;try{R=new T.WebGLRenderer({canvas:$('#c3'),antialias:true,powerPreference:'high-performance'})}catch(e){$('#c3').remove();$('#reserva').hidden=false}
+let quadro3=()=>{};
+if(R){R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;
+const S=new T.Scene(),C=new T.PerspectiveCamera(26,1,.1,120);S.background=new T.Color();
+const M=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.8,...o});
+const tex=(w,h,f,rx=1,ry=1)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=8;return t};
+let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+const porc=tex(512,512,(x,w,h)=>{x.fillStyle='#E9E4DA';x.fillRect(0,0,w,h);for(let i=0;i<46;i++){x.strokeStyle=`rgba(150,135,112,${rnd()*.10})`;x.lineWidth=rnd()*14;x.beginPath();let a=rnd()*w,b=rnd()*h;x.moveTo(a,b);x.bezierCurveTo(a+rnd()*200-60,b+80,a+rnd()*200-60,b+160,a+rnd()*240-60,b+260);x.stroke()}x.strokeStyle='#BDB6A8';x.lineWidth=3;x.strokeRect(0,0,w,h)});
+const marm=tex(512,512,(x,w,h)=>{x.fillStyle='#F2F0EC';x.fillRect(0,0,w,h);for(let i=0;i<22;i++){x.strokeStyle=`rgba(90,96,100,${.08+rnd()*.28})`;x.lineWidth=.6+rnd()*3;x.beginPath();let a=rnd()*w,b=rnd()*h;x.moveTo(a,b);for(let k=0;k<7;k++)x.lineTo(a+=rnd()*90-20,b+=rnd()*70-24);x.stroke()}});
+const mad=tex(512,256,(x,w,h)=>{x.fillStyle='#B58A62';x.fillRect(0,0,w,h);for(let i=0;i<150;i++){x.strokeStyle=`rgba(${rnd()>.5?'80,48,24':'225,185,145'},${rnd()*.20})`;x.lineWidth=rnd()*3;const y=rnd()*h;x.beginPath();x.moveTo(0,y);x.bezierCurveTo(w*.3,y+rnd()*9-4,w*.6,y+rnd()*9-4,w,y);x.stroke()}});
+const tap=tex(256,256,(x,w,h)=>{x.fillStyle='#C9C3B6';x.fillRect(0,0,w,h);for(let i=0;i<2600;i++){x.fillStyle=`rgba(${rnd()>.5?'255,250,240':'95,88,76'},.13)`;x.fillRect(rnd()*w,rnd()*h,9,1.4)}});
+const parede=M('#EEEAE1',{roughness:.95}),corte=M('#1E2B28'),mMar=M('#fff',{map:marm,roughness:.32}),mMad=M('#fff',{map:mad,roughness:.6}),mTap=M('#fff',{map:tap,roughness:1}),branco=M('#F6F4EF'),lin=M('#EDE7DA',{roughness:1}),manta=M('#8E9A8C',{roughness:1}),sofaM=M('#B9BAB3',{roughness:1}),preto=M('#1A1C1C',{roughness:.35}),inox=M('#B9BDBD',{metalness:.75,roughness:.32}),folha=M('#3F6B45',{roughness:.9}),barro=M('#B4623F'),ouro=M('#C09A54',{metalness:.7,roughness:.35}),vid=new T.MeshPhysicalMaterial({color:'#DCEBEE',transparent:true,opacity:.22,roughness:.05}),verdeN=M('#24483F',{roughness:1});
+const mod=new T.Group();S.add(mod);const E=83.03,X=p=>(p-440)/E,Z=p=>(p-600)/E;
+const cx=(g,m,x,y,z,o=mod)=>{const a=new T.Mesh(g,m);a.position.set(x,y,z);a.castShadow=a.receiveShadow=true;o.add(a);return a};
+// caixa por pixel da planta: x0,z0,x1,z1, base, altura
+const bx=(m,x0,z0,x1,z1,b,h,o=mod,r=0)=>{const w=(x1-x0)/E,d=(z1-z0)/E,g=r?new RoundedBoxGeometry(w,h,d,3,Math.min(r,h/2.05,w/2.05,d/2.05)):new T.BoxGeometry(w,h,d);return cx(g,m,X((x0+x1)/2),b+h/2,Z((z0+z1)/2),o)};
+// piso
+for(const[a,b,c,d] of[[322,281,675,919],[205,669,322,919]]){const m=bx(M('#fff',{map:porc,roughness:.38}),a,b,c,d,-.16,.16);const uv=m.geometry.attributes.uv;for(let i=8;i<12;i++)uv.setXY(i,uv.getX(i)*(c-a)/E/.8,uv.getY(i)*(d-b)/E/.8)}
+bx(corte,201,277,679,923,-.34,.17).receiveShadow=false;mod.children.at(-1).visible=false;
+// paredes [x0,z0,x1,z1,base,altura]
+const alto=2.55,med=1.02,wl=(a,b,c,d,b0,h)=>{bx(parede,a,b,c,d,b0,h);if(b0+h>=med)bx(corte,a-.4,b-.4,c+.4,d+.4,b0+h,.022).castShadow=false};
+// norte com janela 390-525
+wl(322,281,390,290,0,alto);wl(525,281,675,290,0,alto);wl(390,281,525,290,0,.95);wl(390,281,525,290,2.2,.35);
+// oeste com janela 545-655
+wl(322,290,330,545,0,alto);wl(322,655,330,678,0,alto);wl(322,545,330,655,0,1.12);wl(322,545,330,655,2.1,.45);
+// leste, sul, divisoria, banheiro
+wl(660,290,675,919,0,med);wl(322,912,415,919,0,med);wl(484,912,660,919,0,med);wl(330,525,574,535,0,med);wl(644,525,660,535,0,med);
+wl(205,669,240,678,0,alto);wl(296,669,322,678,0,alto);wl(240,669,296,678,0,1.5);wl(240,669,296,678,2.1,.45);wl(205,678,213,919,0,med);wl(213,911,322,919,0,med);wl(320,678,330,838,0,med);wl(320,903,330,912,0,med);
+for(const[a,b,c,d,y,h]of[[390,284,525,287,.95,1.25],[324,545,327,655,1.12,.98],[240,672,296,675,1.5,.6]]){const v=bx(vid,a,b,c,d,y,h);v.castShadow=false;if(c-a>d-b){bx(branco,(a+c)/2-1.6,b-1,(a+c)/2+1.6,d+1,y,h);bx(branco,a,b-1,c,d+1,y,.05)}else{bx(branco,a-1,(b+d)/2-1.6,c+1,(b+d)/2+1.6,y,h);bx(branco,a-1,b,c+1,d,y,.05)}}
+// grupos que entram: [grupo, inicio]
+const G=[];const gr=(t)=>{const g=new T.Group();mod.add(g);G.push([g,t]);return g};
+const planta=(g,x,z,s=1)=>{cx(new T.CylinderGeometry(.13*s,.1*s,.24*s,20),barro,X(x),.12*s,Z(z),g);for(let i=0;i<26;i++){const l=cx(new T.SphereGeometry(.11*s,7,5),folha,X(x)+(rnd()-.5)*.36*s,(.34+rnd()*.5)*s,Z(z)+(rnd()-.5)*.36*s,g);l.scale.set(1,.34,.55);l.rotation.set(rnd()*2,rnd()*6,rnd()*2)}};
+// quarto
+let g=gr(.01);bx(mTap,390,323,574,465,.0,.015,g);bx(mMad,458,366,572,526,.06,.2,g,.03);bx(lin,461,368,569,522,.26,.2,g,.07);bx(mMad,456,518,574,526,.0,1.0,g,.02);
+let gm=gr(.03);const mt=bx(manta,458,366,572,440,.44,.05,gm,.025);bx(lin,458,436,572,462,.44,.065,gm,.03);for(const[a,b]of[[468,505],[524,561]]){const t=bx(branco,a-4,489,b+4,517,.46,.15,gm,.07);t.rotation.x=-.2;const u=bx(manta,a+2,476,b-2,492,.46,.14,gm,.06);u.rotation.x=-.3}
+g=gr(.05);bx(mMad,331,368,373,524,0,.05,g);bx(mMad,331,485,450,524,0,.05,g);bx(mMad,331,368,334,524,0,2.05,g);bx(mMad,331,368,373,371,0,2.05,g);bx(mMad,447,485,450,524,0,1.0,g);bx(mMad,331,368,373,520,1.98,.05,g);for(let i=0;i<17;i++)bx([lin,manta,verdeN,barro,preto,branco][i%6],340,378+i*7,366,381.5+i*7,.85+(i%3)*.05,.95-(i%3)*.05,g,.015);
+planta(gr(.06),360,322,1.25);g=gr(.07);bx(mMad,527,291,660,322,.32,.26,g,.02);bx(preto,560,291,618,294,.8,.62,g);
+// cozinha
+g=gr(.095);bx(branco,331,536,386,765,.08,.76,g);bx(branco,331,536,528,590,.08,.76,g);bx(mMar,330,535,388,766,.84,.045,g);bx(mMar,330,535,529,592,.84,.045,g);bx(mMar,330,535,332,545,.88,.5,g);bx(inox,422,543,467,582,.862,.03,g);bx(inox,348,636,372,674,.862,.03,g);bx(preto,341,688,377,740,.885,.012,g);for(const[a,b]of[[351,702],[366,702],[351,725],[366,725]])cx(new T.TorusGeometry(.055,.006,6,24),inox,X(a),.9,Z(b),g).rotation.x=Math.PI/2;
+for(let i=0;i<4;i++)bx(ouro,387,600+i*42,388.4,622+i*42,.7,.02,g);const tor=cx(new T.CylinderGeometry(.013,.013,.3,10),ouro,X(343),1.03,Z(655),g);bx(ouro,343,653.6,358,656.4,1.17,.022,g);
+g=gr(.115);bx(branco,474,543,526,588,0,.835,g,.02);cx(new T.CylinderGeometry(.17,.17,.02,28),preto,X(500),.45,Z(589),g).rotation.x=Math.PI/2;bx(inox,334,769,381,814,0,1.72,g,.03);bx(preto,381,772,381.8,812,1.12,.012,g);
+g=gr(.13);cx(new T.CylinderGeometry(.05,.04,.1,18),verdeN,X(358),.93,Z(612),g);cx(new T.CylinderGeometry(.09,.09,.012,24),lin,X(360),.893,Z(588),g);const caf=new T.Group();g.add(caf);cx(new T.CylinderGeometry(.06,.075,.2,20),inox,X(366),1.0,Z(725),g);planta(gr(.14),351,561,.5);G.at(-1)[0].children.forEach(c=>c.position.y+=.88);
+// peninsula e sala
+g=gr(.235);bx(mMad,503,736,660,764,.98,.05,g,.01);bx(mMad,505,738,509,762,0,.98,g);for(const x of[552,625]){const b=new T.Group();g.add(b);cx(new T.CylinderGeometry(.2,.19,.07,28),verdeN,X(x),.72,Z(716),b);const en=cx(new T.TorusGeometry(.19,.028,8,24,Math.PI),verdeN,X(x),.88,Z(716),b);en.rotation.x=-Math.PI/2;for(const[a,c]of[[-.14,-.14],[.14,-.14],[-.14,.14],[.14,.14]])cx(new T.CylinderGeometry(.013,.016,.7,8),preto,X(x)+a,.35,Z(716)+c,b)}
+const lap=gr(.255);bx(inox,538,741,566,759,1.03,.014,lap);const tela=bx(preto,538,759,566,760,1.035,.2,lap);tela.rotation.x=.28;const brilho=bx(new T.MeshStandardMaterial({color:'#0b1412',emissive:'#9fc7bb',emissiveIntensity:.8}),539.5,758.2,564.5,758.8,1.05,.17,lap);brilho.rotation.x=.28;cx(new T.CylinderGeometry(.04,.033,.09,16),branco,X(582),1.075,Z(750),lap);
+g=gr(.375);bx(mTap,497,764,658,878,0,.015,g);bx(sofaM,512,768,657,784,.1,.68,g,.07);bx(sofaM,512,782,657,820,.1,.32,g,.08);bx(sofaM,585,815,657,845,.1,.32,g,.08);bx(sofaM,512,768,524,820,.1,.48,g,.06);bx(sofaM,648,768,658,845,.1,.48,g,.05);const al=bx(verdeN,527,783,556,794,.44,.3,g,.07);al.rotation.x=-.25;const a2=bx(barro,615,783,642,794,.44,.28,g,.07);a2.rotation.x=-.25;
+g=gr(.395);bx(mMad,496,879,660,911,.2,.26,g,.02);bx(preto,548,905,620,908,.52,.5,g);
+// banheiro
+g=gr(.02);bx(branco,215,758,240,795,0,.78,g,.04);bx(branco,238,760,273,793,.0,.4,g,.12);bx(mMar,213,806,240,881,.8,.04,g);bx(branco,216,848,250,878,.82,.1,g,.03);bx(mMad,213,806,238,881,.42,.38,g);const bv=bx(vid,213,746,300,748,0,1.3,g);bv.castShadow=false;
+// portas
+const porta=(px,pz,len,ab,ang)=>{const p=new T.Group();p.position.set(X(px),0,Z(pz));mod.add(p);const m=cx(new T.BoxGeometry(len,1.02,.04),branco,len/2*ab,.51,0,p);cx(new T.BoxGeometry(len,.022,.045),corte,len/2*ab,1.03,0,p);cx(new T.SphereGeometry(.03,10,8),ouro,(len-.08)*ab,.92,.04,p);p.rotation.y=ang;return p};
+const pE=porta(484,915,.83,-1,0),pQ=porta(644,530,.83,-1,-1.35);porta(325,903,.76,-1,1.25);
+// visita: tacas, tabua
+g=gr(.52);for(const[a,b]of[[600,748],[618,752],[640,744]]){cx(new T.CylinderGeometry(.036,.02,.075,16),new T.MeshPhysicalMaterial({color:'#7d2233',transparent:true,opacity:.75,roughness:.05}),X(a),1.145,Z(b),g);cx(new T.CylinderGeometry(.005,.005,.08,8),vid,X(a),1.07,Z(b),g)}bx(mMad,570,742,594,757,1.03,.02,g,.008);for(let i=0;i<7;i++)cx(new T.SphereGeometry(.018,8,6),i%2?barro:ouro,X(574+i*2.8),1.065,Z(746+(i%3)*3),g);
+// compras na chegada
+g=gr(.40);const sac=bx(barro,392,868,414,882,0,.34,g,.01);const sb=bx(lin,396,850,416,864,0,.3,g,.01);for(let i=0;i<5;i++)cx(new T.SphereGeometry(.05,8,6),folha,X(398+i*3.4),.36+(i%2)*.05,Z(875),g);
+// luminarias
+const pend=[],lu=(x,z,y,i,d)=>{const m=new T.MeshStandardMaterial({color:'#fff3dc',emissive:'#ffce8a',emissiveIntensity:0}),b=cx(new T.SphereGeometry(.075,20,16),m,X(x),y,Z(z));b.castShadow=false;const l=new T.PointLight('#ffc47d',0,d,1.8);l.position.set(X(x),y-.02,Z(z)+.05);mod.add(l);pend.push([m,l,i]);return b};
+for(const x of[560,625]){lu(x,750,1.95,x==560?5:6,4.6);cx(new T.CylinderGeometry(.004,.004,.62,6),preto,X(x),2.33,Z(750)).castShadow=false}
+lu(445,506,.98,3.2,3.6);cx(new T.CylinderGeometry(.012,.012,.92,8),ouro,X(445),.46,Z(506));lu(360,690,2.0,4.4,3.4).visible=false;lu(262,800,1.9,1.6,2.6).visible=false;lu(640,866,1.35,3,3.6);cx(new T.CylinderGeometry(.012,.012,1.3,8),ouro,X(640),.65,Z(866));
+// chao
+const chao=new T.Mesh(new T.CircleGeometry(40,64),new T.ShadowMaterial({opacity:.2}));chao.rotation.x=-Math.PI/2;chao.position.y=-.165;chao.receiveShadow=true;S.add(chao);
+const hemi=new T.HemisphereLight('#fff','#b8b2a4',1),sol=new T.DirectionalLight('#fff',3);sol.castShadow=true;sol.shadow.mapSize.set(innerWidth<821?1024:2048,innerWidth<821?1024:2048);Object.assign(sol.shadow.camera,{left:-6,right:6,top:6,bottom:-6,near:1,far:32});sol.shadow.bias=-.0004;sol.shadow.normalBias=.025;sol.shadow.radius=4;S.add(hemi,sol,sol.target);
+// ceu por hora: h, fundo, hemi cor, hemi int, sol cor, sol int, azimute, elevacao, luz
+const K=[[6.6,'#D9DFDC','#E7EEF2',1.5,'#FFD9B0',2.2,58,14,.12],[7.5,'#E6E9E1','#F0F3EE',1.55,'#FFE3BD',3.4,48,26,0],[11,'#F1F1EB','#F7F7F2',1.7,'#FFF6E8',3.6,8,58,0],[14.5,'#EFEBE0','#F6F2E8',1.6,'#FFEFD6',3.6,-38,48,0],[17.2,'#E3C9A8','#F0D9BE',1.25,'#FFB872',3.6,-68,20,.1],[18.3,'#D9AE86','#E6BF9E',1.0,'#FF9450',3.0,-78,10,.45],[19.2,'#3A4A4B','#7F93A0',.62,'#FF8A5A',.25,-84,6,.9],[20.5,'#10261F','#5D7686',.42,'#8FB0D8',.32,-40,50,1],[23.4,'#0B1C18','#4F687A',.30,'#9DBBE6',.55,20,52,.34]].map(k=>k.map((v,i)=>typeof v=='string'?new T.Color(v):v));
+const tc=new T.Color();const ceu=h=>{let i=1;while(i<K.length-1&&h>K[i][0])i++;const a=K[i-1],b=K[i],t=seg(h,a[0],b[0]);return a.map((v,j)=>v.isColor?v.clone().lerp(b[j],t):mix(v,b[j],t))};
+// cameras: p, alvo, dist, azimute, elev
+const CM=[[0,[0,.2,-.1],19.5,22,55],[.085,[0,.2,-.1],18.4,19,53],[.165,[-.45,.7,.45],9.4,40,41],[.225,[-.45,.7,.5],9.0,35,39],[.305,[1.1,.8,1.4],9.2,-20,39],[.365,[1.1,.8,1.4],8.8,-13,38],[.445,[.75,.6,2.2],10.2,24,45],[.505,[.75,.6,2.0],9.8,28,44],[.585,[1.2,.7,1.9],9.2,-28,41],[.645,[1.2,.7,1.9],8.8,-21,40],[.72,[.85,.45,-2.1],9.4,14,47],[.775,[.75,.7,-2.6],6.6,14,34],[.82,[.75,1.3,-3.6],2.6,4,16]];
+const cam=p=>{let i=1;while(i<CM.length-1&&p>CM[i][0])i++;const a=CM[i-1],b=CM[i],t=ea(seg(p,a[0],b[0]));return[a[1].map((v,j)=>mix(v,b[1][j],t)),mix(a[2],b[2],t),mix(a[3],b[3],t),mix(a[4],b[4],t)]};
+let W=0,HH=0;const tam=()=>{W=innerWidth;HH=cena.clientHeight;R.setPixelRatio(Math.min(devicePixelRatio,W<821?1.75:2));R.setSize(W,HH,false);C.aspect=W/HH;const mob=W<821;if(mob)C.setViewOffset(W,HH,0,HH*.17,W,HH);else C.setViewOffset(W,HH,-W*.21,-HH*.015,W,HH);C.updateProjectionMatrix()};addEventListener('resize',tam);tam();
+quadro3=p=>{if(p>.835)return;const h=horaEm(p),k=ceu(h);S.background.copy(k[1]);cena.style.setProperty('--ceu','#'+k[1].getHexString());hemi.color.copy(k[2]);hemi.intensity=k[3];sol.color.copy(k[4]);sol.intensity=k[5];const az=k[6]*Math.PI/180,el=k[7]*Math.PI/180;sol.position.set(Math.sin(az)*Math.cos(el)*14+.2,Math.sin(el)*14,-Math.cos(az)*Math.cos(el)*14);sol.target.position.set(.2,0,0);
+ const dorme=seg(h,21.5,23);pend.forEach(([m,l,i],n)=>{const f=n==2?k[8]*(1+dorme*1.6):k[8]*(1-dorme*.86);l.intensity=i*Math.max(0,f);m.emissiveIntensity=f*2.6});
+ chao.material.opacity=mix(.13,.4,k[8]);
+ G.forEach(([o,t])=>{const e=seg(p,t,t+.035),s=e>=1?1:1-Math.pow(1-e,3);o.visible=e>0;o.position.y=(1-s)*1.5;o.traverse(c=>{if(c.isMesh)c.castShadow=e>.2});o.scale.setScalar(1)});
+ lap.visible=p>.255&&p<.52;pE.rotation.y=ea(seg(p,.385,.43))*(1-ea(seg(p,.47,.505)))*1.25;pQ.rotation.y=mix(-1.35,0,ea(seg(p,.70,.76)));
+ const[c,d,a,e]=cam(p),mob=W<821,D=d*(mob?mix(1.62,1.3,seg(W/HH,.45,.75))*mix(1.2,1,seg(p,.07,.14)):Math.max(1,1.78/(W/HH))),A=a*Math.PI/180,L=e*Math.PI/180;C.position.set(c[0]+Math.sin(A)*Math.cos(L)*D,c[1]+Math.sin(L)*D,c[2]+Math.cos(A)*Math.cos(L)*D);C.lookAt(...c);R.render(S,C)};
+window.__n3={R}}
+// ---- laco
+let at=-1,alvo=0,ult='';const passos=$$('.passo');
+const prog=()=>cl((scrollY-trilha.offsetTop)/(trilha.offsetHeight-innerHeight));
+function pinta(p){const h=horaEm(p),noite=h>18.75;cena.classList.toggle('noite',noite);passos.forEach(s=>{const on=p>=+s.dataset.a&&p<+s.dataset.b;s.classList.toggle('on',on);s.inert=!on});
+ let i=0;H.forEach((x,n)=>{if(p>=x[0]-.055)i=n});const f=fmtH(h);if(f!=ult){$('#relogio .num').textContent=ult=f}$('#relogio span').textContent=H[i][3];
+ [...hb.children].forEach((b,n)=>{const a=n?H[n][0]-.055:0,z=n<5?H[n+1][0]-.055:.78;b.style.setProperty('--p',seg(p,a,z));b.setAttribute('aria-current',String(n==i))});
+ const fora=p>.782;for(const e of['#relogio','#horas','#nota'])$(e).classList.toggle('fora',fora);
+ fachada(p);quadro3(p)}
+function laco(){alvo=prog();const d=alvo-at;if(Math.abs(d)>.00003){at=parado||at<0||Math.abs(d)>.3?alvo:at+d*.14;if(Math.abs(alvo-at)<.0002)at=alvo;pinta(at)}
+ const y=scrollY,t=$('#topo'),fim=trilha.offsetTop+trilha.offsetHeight-60;const em=s=>{const r=$(s).getBoundingClientRect();return r.top<50&&r.bottom>50};t.classList.toggle('claro',y<fim?(horaEm(at)>18.75):em('#obra')||em('footer'));requestAnimationFrame(laco)}
+addEventListener('resize',()=>pinta(at));laco();let uy=0;addEventListener('scroll',()=>{const f=trilha.offsetTop+trilha.offsetHeight;$('#topo').classList.toggle('some',scrollY>f&&scrollY>uy);uy=scrollY},{passive:true});
+window.__pinta=p=>{at=alvo=p;pinta(p)};
+// ---- conta
+const br=(n,d=0)=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:d,minimumFractionDigits:d}),pc=n=>n.toLocaleString('pt-BR',{maximumFractionDigits:1,minimumFractionDigits:1})+'% ao ano';
+function conta(){const q=id=>+$('#'+id).value,v=q('v'),a=q('a'),m=q('m'),t=q('t'),c=q('c'),i=q('i');$('#ov').textContent=br(v);$('#oa').textContent=br(a);$('#om').textContent=String(m).replace('.',',');$('#ot').textContent=t+'%';$('#oc').textContent=br(c);$('#oi').textContent=br(i);
+ const ano=a*(12-m)*(1-t/100)-c*m-i,b=a*12;$('#rl').textContent=br(ano/12);$('#ra').textContent=br(ano);$('#rp').textContent=pc(ano/v*100);$('#rb').textContent=pc(b/v*100);
+ $('#env').href='https://wa.me/5547988306000?text='+encodeURIComponent(`Olá! Fiz uma simulação no site da N3: imóvel de ${br(v)}, aluguel de ${br(a)}, ${m} mês(es) vazio por ano. Quero conversar sobre as unidades do Casablanca.`)}
+$('#f').addEventListener('input',conta);conta();
+</script></body></html>
