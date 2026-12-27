@@ -4,6 +4,7 @@ import type { EntradaEmpreendimento } from './esquema.ts';
 const INVESTIGACAO = 'Publicações da N3 no Instagram, reunidas em docs/N3_INVESTIGACAO_CLIENTE.md';
 const FALTA_N3 = 'A N3 precisa informar';
 const PEDIDO = 'Veio no pedido, sem fonte aberta. Confirmar com a N3';
+const TOUR = 'Tour do Casablanca, Instagram da N3, publicação DgirIVhzdRZ, 04/12/2026';
 const post = (codigo: string) => `Instagram da N3, publicação ${codigo}`;
 
 export const empreendimentos: EntradaEmpreendimento[] = [
@@ -129,16 +130,45 @@ export const empreendimentos: EntradaEmpreendimento[] = [
         post('Dfp9oJaz2gG'),
       ),
     ],
+    capa: 'src/assets/casablanca/perspectiva.webp',
     galeria: [
-      'src/assets/casablanca/fachada-dia.webp',
-      'src/assets/casablanca/fachada-noite.webp',
-      'src/assets/casablanca/perspectiva.webp',
-      'src/assets/casablanca/hall-elevador.webp',
-      'src/assets/casablanca/living.webp',
-      'src/assets/casablanca/dormitorio.webp',
-      'src/assets/casablanca/salao-de-festas.webp',
-      'src/assets/plantas/casablanca-areas.webp',
+      { arquivo: 'src/assets/casablanca/fachada-dia.webp', legenda: 'Fachada' },
+      { arquivo: 'src/assets/casablanca/hall-elevador.webp', legenda: 'Hall do elevador' },
+      { arquivo: 'src/assets/casablanca/living.webp', legenda: 'Living com cozinha' },
+      { arquivo: 'src/assets/casablanca/dormitorio.webp', legenda: 'Dormitório' },
+      { arquivo: 'src/assets/casablanca/salao-de-festas.webp', legenda: 'Salão de festas' },
     ],
+    plantas: [
+      confirmado(
+        {
+          id: 'loft',
+          arquivo: 'src/assets/plantas/casablanca-areas.webp',
+          ambientes: [
+            { nome: 'Living com cozinha', area: 17.9 },
+            { nome: 'Dormitório', area: 11.25 },
+            { nome: 'Banheiro', area: 3.64 },
+          ],
+        },
+        'Planta publicada pela N3 no Instagram (I53 do mapa de mídia)',
+      ),
+    ],
+    detalhes: [
+      { rotulo: 'Vagas', valor: confirmado('Todas cobertas', TOUR) },
+      { rotulo: 'Matrícula da vaga', valor: aviso<string>(null, 'Só publicar "vaga com matrícula" com o memorial na mão') },
+      { rotulo: 'Elevador', valor: confirmado('Sim', TOUR) },
+      {
+        rotulo: 'Salão de festas',
+        valor: confirmado('Ao lado do elevador, com churrasqueira a carvão e banheiro acessível', TOUR),
+      },
+      { rotulo: 'Água, gás e energia', valor: confirmado('Individuais', TOUR) },
+      { rotulo: 'Ar-condicionado', valor: confirmado('Infraestrutura pronta', TOUR) },
+      { rotulo: 'Janela e box', valor: confirmado('Acabamento em pedra', TOUR) },
+      { rotulo: 'Piso', valor: confirmado('Porcelanato', post('Dfp9oJaz2gG')) },
+    ],
+    localizacao: confirmado(
+      'Bairro Universitário, em Tijucas. A Univali fica perto.',
+      'Reel da N3 sobre o primeiro apê (V5 do mapa de mídia)',
+    ),
   },
   {
     id: 'cartier',
@@ -152,10 +182,11 @@ export const empreendimentos: EntradaEmpreendimento[] = [
     registroIncorporacao: bloqueante(null, `${FALTA_N3}. Exigido pela Lei 4.591/64, art. 32, § 3º`),
     cartorio: bloqueante(null, `${FALTA_N3}. Exigido pela Lei 4.591/64, art. 32, § 3º`),
     previsaoEntrega: bloqueante(null, 'Uma arte da N3 traz "SET 2027". Falta a confirmação'),
+    capa: 'src/assets/cartier/fachada-lateral.webp',
     galeria: [
-      'src/assets/cartier/fachada-frontal.webp',
-      'src/assets/cartier/fachada-lateral.webp',
-      'src/assets/cartier/aerea.webp',
+      { arquivo: 'src/assets/cartier/fachada-frontal.webp', legenda: 'Fachada' },
+      { arquivo: 'src/assets/cartier/aerea.webp', legenda: 'Vista de cima' },
     ],
+    localizacao: confirmado('Bairro Areias, em Tijucas.', INVESTIGACAO),
   },
 ];

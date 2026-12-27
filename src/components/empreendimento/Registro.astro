@@ -1,0 +1,28 @@
+---
+// Lei 4.591/64, art. 32, § 3º: o registro acompanha a oferta. Em produção ele sempre existe: sem ele o build para.
+import type { CollectionEntry } from 'astro:content';
+import { publico } from '../../config/campo.ts';
+
+interface Props {
+  dados: CollectionEntry<'empreendimentos'>['data'];
+}
+const { dados } = Astro.props;
+const numero = publico(dados.registroIncorporacao);
+const cartorio = publico(dados.cartorio);
+---
+
+<p>
+  {
+    numero && cartorio
+      ? `Registro de incorporação ${numero}, ${cartorio}.`
+      : `Registro de incorporação do ${dados.nome}: a informar pela N3 antes da publicação.`
+  }
+</p>
+
+<style>
+  p {
+    max-width: 39rem;
+    color: var(--secundario);
+    font-size: var(--t-nota);
+  }
+</style>

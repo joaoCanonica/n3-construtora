@@ -25,6 +25,15 @@ export const marco = z.object({
 
 const metros = z.number().positive();
 
+/** Imagem com o nome do que ela mostra. */
+export const foto = z.object({ arquivo, legenda: z.string().min(1) });
+
+export const planta = z.object({
+  id: z.string().min(1),
+  arquivo,
+  ambientes: z.array(z.object({ nome: z.string().min(1), area: metros })).min(1),
+});
+
 export const empreendimento = z
   .object({
     id: z.string().regex(/^[a-z0-9-]+$/),
@@ -42,7 +51,12 @@ export const empreendimento = z
     cartorio: campoDe(z.string().min(1)).optional(),
     previsaoEntrega: campoDe(dataParcial).optional(),
     marcos: z.array(campoDe(marco)).default([]),
-    galeria: z.array(arquivo).default([]),
+    capa: arquivo.optional(),
+    galeria: z.array(foto).default([]),
+    plantas: z.array(campoDe(planta)).default([]),
+    /** Linhas a mais da ficha técnica, cada uma com a sua fonte. */
+    detalhes: z.array(z.object({ rotulo: z.string().min(1), valor: campoDe(z.string().min(1)) })).default([]),
+    localizacao: campoDe(z.string().min(1)).optional(),
   })
   .superRefine((e, ctx) => {
     const entregue = e.situacao.s === 'confirmado' && e.situacao.v === 'entregue';
@@ -75,6 +89,8 @@ export const unidade = z.object({
   plantaId: z.string().min(1),
   /** Vazio quando a unidade não dá para a fachada da frente. */
   janelaId: z.string().min(1).nullable(),
+  /** Quando bate sol. Vazio até a N3 informar: não deduzir pela planta. */
+  sol: z.enum(['manha', 'tarde', 'manha-e-tarde']).nullable().default(null),
   situacao: z.enum(['disponivel', 'reservada', 'vendida']),
   preco: z.number().positive().optional(),
   fonte: z.string().min(1),

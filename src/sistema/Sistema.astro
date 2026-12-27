@@ -7,6 +7,9 @@ import Ficha from '../components/Ficha.astro';
 import Foto from '../components/Foto.astro';
 import LinhaDoTempo from '../components/LinhaDoTempo.astro';
 import Pergunta from '../components/Pergunta.astro';
+import Espelho from '../components/empreendimento/Espelho.astro';
+import { fachadas } from '../config/fachadas.ts';
+import { unidadesExemplo } from './unidades-exemplo.ts';
 import { publico } from '../config/campo.ts';
 import Base from '../layouts/Base.astro';
 import { dataPorExtenso, type Hora } from '../lib/formato.ts';
@@ -59,6 +62,12 @@ const tamanhos = ['abertura', 'titulo', 'numero', 'item'];
   <section class="secao" data-hora="noite">
     <h2>A obra, do jeito que ela está.</h2>
     <LinhaDoTempo rotulo="Diário da obra" marcos={d.marcos} />
+  </section>
+
+  <section class="secao" id="espelho" data-hora="noite">
+    <h2>Escolha a janela.</h2>
+    <p class="guia">Unidades inventadas, só para testar. Na página do Casablanca o espelho espera a tabela da N3.</p>
+    <Espelho dados={d} fachada={fachadas['casablanca']!} unidades={unidadesExemplo} />
   </section>
 
   <section class="secao" data-hora="dia">

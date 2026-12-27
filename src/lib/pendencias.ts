@@ -15,6 +15,8 @@ export function pendenciasDe(valor: unknown, onde: string): Pendencia[] {
   return Object.entries(valor).flatMap(([chave, filho]) => pendenciasDe(filho, `${onde}.${chave}`));
 }
 
+export const temBloqueante = (valor: unknown): boolean => pendenciasDe(valor, '').some((p) => p.s === 'bloqueante');
+
 export const pendenciasDeMidia = (itens: ItemMidia[]): Pendencia[] =>
   itens.flatMap((i) => {
     const motivo = problemaDaMidia(i);

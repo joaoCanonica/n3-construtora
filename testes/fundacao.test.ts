@@ -55,7 +55,7 @@ describe('empreendimentos', () => {
   it('toda mídia citada pode ser publicada', () => {
     for (const e of empreendimentos) {
       const doMarco = (e.marcos ?? []).flatMap((m) => [m.v?.imagem, m.v?.video]);
-      for (const a of [...(e.galeria ?? []), ...doMarco]) if (a) expect(() => midia(a)).not.toThrow();
+      for (const a of [e.capa, ...(e.galeria ?? []).map((g) => g.arquivo), ...(e.plantas ?? []).map((p) => p.v?.arquivo), ...doMarco]) if (a) expect(() => midia(a)).not.toThrow();
     }
   });
 });
