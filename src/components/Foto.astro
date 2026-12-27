@@ -1,0 +1,36 @@
+---
+// Imagem do manifesto: alt e aviso de ilustração vêm juntos, sem depender de quem monta a página.
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import { midia } from '../lib/midia.ts';
+import AvisoIlustrativo from './AvisoIlustrativo.astro';
+
+interface Props {
+  /** Caminho como está em media.manifest.json. */
+  arquivo: string;
+  sizes: string;
+  larguras?: number[];
+  /** Imagem principal da página: carrega primeiro. */
+  prioridade?: boolean;
+}
+const { arquivo, sizes, larguras = [360, 540, 720, 1080, 1440, 2160], prioridade = false } = Astro.props;
+
+const arquivos = import.meta.glob<{ default: ImageMetadata }>('/src/assets/**/*.{webp,jpg,png,avif}');
+const carregar = arquivos[`/${arquivo}`];
+if (!carregar) throw new Error(`Imagem não encontrada: ${arquivo}`);
+const { default: imagem } = await carregar();
+const { alt, ilustrativa } = midia(arquivo);
+const widths = [...larguras.filter((l) => l < imagem.width), imagem.width];
+---
+
+<figure>
+  <Image
+    src={imagem}
+    alt={alt}
+    widths={widths}
+    sizes={sizes}
+    loading={prioridade ? 'eager' : 'lazy'}
+    fetchpriority={prioridade ? 'high' : 'auto'}
+  />
+  {ilustrativa && <AvisoIlustrativo />}
+</figure>

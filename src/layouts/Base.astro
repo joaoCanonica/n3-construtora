@@ -1,18 +1,28 @@
 ---
-import '../styles/base.css';
+import '../styles/global.css';
+import { Font } from 'astro:assets';
 import FaixaPendencias from '../components/FaixaPendencias.astro';
+import Rodape from '../components/Rodape.astro';
+import Topo from '../components/Topo.astro';
 import { empresa } from '../config/empresa.ts';
+import { corDoTopo } from '../lib/cor.ts';
 import { ehPrevia } from '../lib/ambiente.ts';
+import type { Hora } from '../lib/formato.ts';
+import type { ItemNav } from '../lib/navegacao.ts';
 
 interface Props {
   titulo: string;
   descricao: string;
   /** Página pronta que ainda não deve aparecer no Google. */
   semIndice?: boolean;
+  /** Hora da primeira seção, para o topo nascer na cor certa. */
+  hora?: Hora;
+  itens?: ItemNav[];
 }
 
-const { titulo, descricao, semIndice = false } = Astro.props;
+const { titulo, descricao, semIndice = false, hora = 'manha', itens } = Astro.props;
 const tituloCompleto = titulo.includes(empresa.nome) ? titulo : `${titulo} | ${empresa.nome}`;
+const nav = itens ? { itens } : {};
 const canonica = Astro.site ? new URL(Astro.url.pathname, Astro.site) : null;
 ---
 
@@ -25,7 +35,9 @@ const canonica = Astro.site ? new URL(Astro.url.pathname, Astro.site) : null;
     <meta name="description" content={descricao} />
     {(semIndice || ehPrevia()) && <meta name="robots" content="noindex, nofollow" />}
     {canonica && <link rel="canonical" href={canonica} />}
-    <meta name="theme-color" content="#D9DFDC" />
+    <meta name="theme-color" content={corDoTopo(hora)} />
+    <Font cssVariable="--fonte-alegreya" preload />
+    <Font cssVariable="--fonte-red-hat" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="pt_BR" />
     <meta property="og:site_name" content={empresa.nome} />
@@ -38,10 +50,10 @@ const canonica = Astro.site ? new URL(Astro.url.pathname, Astro.site) : null;
   <body>
     <a class="pular" href="#conteudo">Pular para o conteúdo</a>
     {import.meta.env.DEV && <FaixaPendencias />}
-    <slot name="topo" />
+    <Topo hora={hora} {...nav} />
     <main id="conteudo" tabindex="-1">
       <slot />
     </main>
-    <slot name="rodape" />
+    <Rodape {...nav} />
   </body>
 </html>

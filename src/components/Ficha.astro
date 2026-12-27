@@ -1,0 +1,75 @@
+---
+interface Props {
+  titulo: string;
+  /** Linha com valor nulo não aparece: passe publico(campo). */
+  linhas: { rotulo: string; valor: string | null; nota?: string }[];
+}
+const { titulo, linhas } = Astro.props;
+const visiveis = linhas.filter((l) => l.valor);
+---
+
+{
+  visiveis.length > 0 && (
+    <table>
+      <caption>{titulo}</caption>
+      <tbody>
+        {visiveis.map((l) => (
+          <tr>
+            <th scope="row">{l.rotulo}</th>
+            <td>
+              {l.valor}
+              {l.nota && <small>{l.nota}</small>}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
+<style>
+  table {
+    width: 100%;
+    max-width: 52rem;
+    border-collapse: collapse;
+  }
+
+  caption {
+    padding-bottom: var(--e3);
+    font: 300 var(--t-item) / 1.1 var(--fonte-titulo);
+    text-align: left;
+  }
+
+  tr {
+    border-top: 1px solid var(--linha);
+  }
+
+  tr:last-child {
+    border-bottom: 1px solid var(--linha);
+  }
+
+  th,
+  td {
+    padding: 14px 0;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    width: 42%;
+    padding-right: var(--e2);
+    color: var(--secundario);
+    font-weight: 400;
+  }
+
+  td {
+    font-weight: 600;
+  }
+
+  small {
+    display: block;
+    color: var(--secundario);
+    font-size: var(--t-nota);
+    font-weight: 400;
+  }
+</style>

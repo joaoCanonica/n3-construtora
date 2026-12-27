@@ -79,7 +79,7 @@ export const empreendimentos: EntradaEmpreendimento[] = [
         {
           data: '2025-06',
           titulo: 'Primeira laje',
-          texto: 'Mais de 58 m³ de concreto.',
+          texto: 'Mais de 58\u00a0m³ de concreto.',
           imagem: 'src/assets/obra/laje1.webp',
           video: 'public/video/obra-laje-1.mp4',
         },
@@ -89,7 +89,7 @@ export const empreendimentos: EntradaEmpreendimento[] = [
         {
           data: '2025-07-23',
           titulo: 'Segunda laje',
-          texto: 'Mais de 60 m³ de concreto.',
+          texto: 'Mais de 60\u00a0m³ de concreto.',
           imagem: 'src/assets/obra/laje2.webp',
           video: 'public/video/obra-laje-2.mp4',
         },

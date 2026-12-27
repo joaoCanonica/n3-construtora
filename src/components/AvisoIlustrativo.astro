@@ -1,0 +1,20 @@
+---
+import { AVISO_3D, AVISO_RENDER } from '../lib/midia.ts';
+
+interface Props {
+  tipo?: 'render' | '3d';
+}
+const { tipo = 'render' } = Astro.props;
+---
+
+<small>{tipo === '3d' ? AVISO_3D : AVISO_RENDER}</small>
+
+<style>
+  small {
+    display: block;
+    margin-top: var(--e1);
+    color: var(--secundario);
+    font-size: var(--t-nota);
+    line-height: 1.4;
+  }
+</style>

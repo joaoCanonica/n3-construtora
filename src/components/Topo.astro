@@ -1,0 +1,217 @@
+---
+import { empresa } from '../config/empresa.ts';
+import { linkWhatsApp } from '../lib/contato.ts';
+import type { Hora } from '../lib/formato.ts';
+import { itensProntos, type ItemNav } from '../lib/navegacao.ts';
+import Botao from './Botao.astro';
+import Marca from './Marca.astro';
+
+interface Props {
+  /** Hora da primeira seção. Depois o script acompanha a rolagem. */
+  hora?: Hora;
+  itens?: ItemNav[];
+}
+const { hora = 'manha', itens = itensProntos } = Astro.props;
+const atual = (href: string) => (Astro.url.pathname.replace(/\/$/, '') === href ? 'page' : undefined);
+---
+
+<header class="topo" data-hora={hora}>
+  <a class="inicio" href="/" aria-label={`${empresa.nome}, início`}><Marca definir /></a>
+  {
+    itens.length > 0 && (
+      <nav class="largo" aria-label="Principal">
+        {itens.map((i) => (
+          <a href={i.href} aria-current={atual(i.href)}>
+            {i.rotulo}
+          </a>
+        ))}
+      </nav>
+    )
+  }
+  <Botao class="falar" href={linkWhatsApp()}>Falar com a N3</Botao>
+  {
+    itens.length > 0 && (
+      <details class="estreito">
+        <summary>Menu</summary>
+        <nav aria-label="Principal">
+          {itens.map((i) => (
+            <a href={i.href} aria-current={atual(i.href)}>
+              {i.rotulo}
+            </a>
+          ))}
+        </nav>
+      </details>
+    )
+  }
+</header>
+
+<style>
+  .topo {
+    position: sticky;
+    z-index: 10;
+    top: 0;
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    height: var(--altura-topo);
+    padding: 0 var(--margem);
+    transition:
+      background-color 0.4s,
+      color 0.4s,
+      transform 0.4s;
+  }
+
+  .topo.sumido:not(:focus-within) {
+    transform: translateY(-100%);
+  }
+
+  .inicio {
+    height: 42px;
+    margin-right: auto;
+  }
+
+  nav a {
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  nav a:hover,
+  nav a[aria-current] {
+    text-decoration: underline;
+    text-underline-offset: 6px;
+  }
+
+  .largo {
+    display: flex;
+    gap: 28px;
+  }
+
+  .largo a {
+    padding: 12px 0;
+  }
+
+  .estreito {
+    display: none;
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    min-height: var(--alvo);
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .estreito nav {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    padding: 0 var(--margem) var(--e3);
+    border-bottom: 1px solid var(--linha);
+    background: var(--fundo);
+  }
+
+  .estreito nav a {
+    display: flex;
+    align-items: center;
+    min-height: 56px;
+    border-top: 1px solid var(--linha);
+    font-size: var(--t-guia);
+  }
+
+  @media (max-width: 960px) {
+    .topo {
+      gap: 14px;
+    }
+
+    .inicio {
+      height: 28px;
+    }
+
+    .largo {
+      display: none;
+    }
+
+    .estreito {
+      display: block;
+    }
+
+    .topo :global(.falar) {
+      min-height: 44px;
+      padding: 0.5em 0.9em;
+      font-size: var(--t-nota);
+      white-space: nowrap;
+    }
+  }
+
+  /* Tela muito estreita: fica só o símbolo da marca. */
+  @media (max-width: 380px) {
+    .inicio {
+      width: 31px;
+      overflow: hidden;
+    }
+  }
+</style>
+
+<script>
+  const topo = document.querySelector<HTMLElement>('.topo');
+  if (topo) {
+    const menu = topo.querySelector('details');
+    const cor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+
+    const secoes = [
+      ...document.querySelectorAll<HTMLElement>('main > [data-hora], body > footer[data-hora]'),
+    ];
+
+    // Veste a hora da seção que está logo abaixo dele. No começo da página, a da primeira.
+    const vestir = () => {
+      const linha = scrollY + topo.offsetHeight + 1;
+      const secao = secoes.findLast((s) => s.offsetTop <= linha) ?? secoes[0];
+      const hora = secao?.dataset['hora'];
+      if (!secao || !hora || topo.dataset['hora'] === hora) return;
+      topo.dataset['hora'] = hora;
+      if (cor) cor.content = getComputedStyle(secao).backgroundColor;
+    };
+
+    // Some ao descer, volta ao subir.
+    let anterior = scrollY;
+    let marcado = false;
+    const rolar = () => {
+      marcado = false;
+      vestir();
+      const y = Math.max(0, scrollY);
+      if (Math.abs(y - anterior) < 6) return;
+      topo.classList.toggle('sumido', y > anterior && y > topo.offsetHeight && !menu?.open);
+      anterior = y;
+    };
+    addEventListener(
+      'scroll',
+      () => {
+        if (marcado) return;
+        marcado = true;
+        requestAnimationFrame(rolar);
+      },
+      { passive: true },
+    );
+    vestir();
+
+    if (menu) {
+      const fechar = () => (menu.open = false);
+      menu.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape' || !menu.open) return;
+        fechar();
+        menu.querySelector('summary')?.focus();
+      });
+      menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', fechar));
+      document.addEventListener('click', (e) => {
+        if (!menu.contains(e.target as Node)) fechar();
+      });
+    }
+  }
+</script>
