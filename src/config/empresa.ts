@@ -31,6 +31,12 @@ export const empresa = {
   instagram: confirmado('https://www.instagram.com/n3construtora/', 'Perfil @n3construtora'),
   notaGoogle: confirmado({ nota: 5.0, avaliacoes: 82, lidaEm: '2026-12-27' }, PERFIL_GOOGLE),
 
+  // Busca pelo nome: não depende de um código interno do Google, que pode mudar.
+  googleMaps: confirmado(
+    'https://www.google.com/maps/search/?api=1&query=N3+Construtora+Tijucas+SC',
+    'Busca do Google Maps pelo nome da empresa',
+  ),
+
   telefoneAntigo: aviso<Telefone>(
     { e164: '5547999676467', exibicao: '(47) 99967-6467' },
     'Só aparece no cadastro do CNPJ. A N3 precisa dizer se ainda vale',

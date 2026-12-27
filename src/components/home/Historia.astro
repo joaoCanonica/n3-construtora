@@ -1,0 +1,60 @@
+---
+import { publico } from '../../config/campo.ts';
+import { historia } from '../../config/home.ts';
+import { paginaPronta } from '../../lib/navegacao.ts';
+import Botao from '../Botao.astro';
+
+const visiveis = historia.filter((h) => publico(h.texto));
+---
+
+<section class="secao" id="historia" data-hora="manha">
+  <div class="grade">
+    <h2>Em 2010, o dono era o auxiliar da própria obra.</h2>
+    <div>
+      <ol>
+        {
+          visiveis.map((h) => (
+            <li>
+              <span class="numero">{h.ano}</span>
+              <span>{publico(h.texto)}</span>
+            </li>
+          ))
+        }
+      </ol>
+      {paginaPronta('/a-n3') && <Botao href="/a-n3" variante="texto">Ler a história da N3</Botao>}
+    </div>
+  </div>
+</section>
+
+<style>
+  .grade {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    align-items: end;
+    gap: clamp(36px, 7vw, 120px);
+  }
+
+  ol {
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: 5.2rem 1fr;
+    align-items: baseline;
+    gap: 18px;
+    padding: var(--e2) 0;
+    border-top: 1px solid var(--linha);
+  }
+
+  .numero {
+    font-size: 1.75rem;
+  }
+
+  @media (max-width: 820px) {
+    .grade {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

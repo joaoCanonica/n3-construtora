@@ -168,6 +168,30 @@
     "ilustrativa": false
   },
   {
+    "arquivo": "src/assets/parede/acabamento.webp",
+    "origem": "Vídeo da N3 no Instagram (V14), quadro cortado acima da legenda",
+    "pessoaIdentificavel": false,
+    "autorizacao": false,
+    "alt": "Parede já revestida no Casablanca, com a caixa da tomada aberta",
+    "ilustrativa": false
+  },
+  {
+    "arquivo": "src/assets/parede/instalacoes.webp",
+    "origem": "Vídeo da N3 no Instagram (V10), quadro sem ninguém em cena",
+    "pessoaIdentificavel": false,
+    "autorizacao": false,
+    "alt": "Parede em obra com os canos e os conduítes à mostra, embaixo e ao lado da janela",
+    "ilustrativa": false
+  },
+  {
+    "arquivo": "src/assets/parede/tubos.webp",
+    "origem": "Vídeo da N3 no Instagram (V1), quadro cortado acima da legenda",
+    "pessoaIdentificavel": false,
+    "autorizacao": false,
+    "alt": "Tubos de água presos sob a laje, ainda sem o forro",
+    "ilustrativa": false
+  },
+  {
     "arquivo": "src/assets/plantas/casablanca-areas.webp",
     "origem": "Planta publicada pela N3 no Instagram (I53)",
     "pessoaIdentificavel": false,
