@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { dataCurta, dataPorExtenso, formatar } from '../src/lib/formato.ts';
 
 const TOKENS = 'src/styles/tokens.css';
+/** Cor de objeto do loft (madeira, tecido, luz), não de interface. */
+const CENA_3D = /Cabe\/(materiais|montagem|luz|cena)\.ts$/;
 const css = readFileSync(TOKENS, 'utf8');
 const cores = new Map([...css.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6});/gi)].map((m) => [m[1], m[2]!]));
 
@@ -39,10 +41,10 @@ describe('cores', () => {
   });
 
   it('nenhuma cor fora de tokens.css', () => {
-    const arquivos = globSync('src/**/*.{astro,css,ts}').filter((a) => a.replaceAll('\\', '/') !== TOKENS);
+    const arquivos = globSync('src/**/*.{astro,css,ts}').map((a) => a.replaceAll('\\', '/')).filter((a) => a !== TOKENS && !CENA_3D.test(a));
     expect(arquivos.length).toBeGreaterThan(10);
     for (const a of arquivos) {
-      const achadas = readFileSync(a, 'utf8').match(/#[0-9a-f]{3,8}\b(?=[\s;,)'"])|\b(?:rgba?|hsla?|oklch)\(|:\s*(?:white|black)\b/gi);
+      const achadas = readFileSync(a, 'utf8').match(/#[0-9a-f]{3,8}\b(?=[\s;,)'"])|\b(?:rgba?|hsla?|oklch)\((?!\$\{)|:\s*(?:white|black)\b/gi);
       expect(achadas, a).toBeNull();
     }
   });

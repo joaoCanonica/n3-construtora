@@ -61,6 +61,10 @@ const atual = (href: string) => (Astro.url.pathname.replace(/\/$/, '') === href 
       transform 0.4s;
   }
 
+  .topo.solto:not(:has([open])) {
+    background: none;
+  }
+
   .topo.sumido:not(:focus-within) {
     transform: translateY(-100%);
   }
@@ -166,14 +170,16 @@ const atual = (href: string) => (Astro.url.pathname.replace(/\/$/, '') === href 
     const cor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
 
     const secoes = [
-      ...document.querySelectorAll<HTMLElement>('main > [data-hora], body > footer[data-hora]'),
-    ];
+      ...document.querySelectorAll<HTMLElement>('main [data-hora], body > footer[data-hora]'),
+    ].filter((s) => !s.parentElement?.closest('.vivo')); // na abertura quem manda é o relógio dela
 
     // Veste a hora da seção que está logo abaixo dele. No começo da página, a da primeira.
     const vestir = () => {
-      const linha = scrollY + topo.offsetHeight + 1;
-      const secao = secoes.findLast((s) => s.offsetTop <= linha) ?? secoes[0];
+      const linha = topo.offsetHeight + 1;
+      const secao = secoes.findLast((s) => s.getBoundingClientRect().top <= linha) ?? secoes[0];
       const hora = secao?.dataset['hora'];
+      // Sobre a abertura ele fica sem fundo e não some: o céu passa por trás.
+      topo.classList.toggle('solto', secao?.classList.contains('vivo') ?? false);
       if (!secao || !hora || topo.dataset['hora'] === hora) return;
       topo.dataset['hora'] = hora;
       if (cor) cor.content = getComputedStyle(secao).backgroundColor;
@@ -187,7 +193,7 @@ const atual = (href: string) => (Astro.url.pathname.replace(/\/$/, '') === href 
       vestir();
       const y = Math.max(0, scrollY);
       if (Math.abs(y - anterior) < 6) return;
-      topo.classList.toggle('sumido', y > anterior && y > topo.offsetHeight && !menu?.open);
+      topo.classList.toggle('sumido', y > anterior && y > topo.offsetHeight && !menu?.open && !topo.classList.contains('solto'));
       anterior = y;
     };
     addEventListener(
@@ -200,6 +206,7 @@ const atual = (href: string) => (Astro.url.pathname.replace(/\/$/, '') === href 
       { passive: true },
     );
     vestir();
+    document.addEventListener('n3:hora', vestir);
 
     if (menu) {
       const fechar = () => (menu.open = false);

@@ -1,0 +1,521 @@
+---
+// O HTML abaixo está completo sem JS e com movimento reduzido: planta, seis horas, fachada.
+// A classe "vivo" troca essa versão pela cena presa na tela, antes da primeira pintura.
+import { getImage } from 'astro:assets';
+import noite from '../../assets/casablanca/fachada-noite.webp';
+import { passos } from '../../config/cabe.ts';
+import { publico } from '../../config/campo.ts';
+import { linkWhatsApp } from '../../lib/contato.ts';
+import { AVISO_3D, AVISO_RENDER, midia } from '../../lib/midia.ts';
+import Botao from '../Botao.astro';
+import Foto from '../Foto.astro';
+import { periodo } from './horas.ts';
+
+interface Props {
+  empreendimento: string;
+  unidades: number | null;
+}
+const { empreendimento, unidades } = Astro.props;
+
+const horaDe = (r: string) => Number(r.slice(0, 2)) + Number(r.slice(3)) / 60;
+const fachada = await getImage({ src: noite, widths: [960, 1440, 2200], format: 'webp', quality: 72 });
+const altFachada = midia('src/assets/casablanca/fachada-noite.webp').alt;
+const falar = linkWhatsApp({ tipo: 'empreendimento', nome: empreendimento });
+---
+
+<section class="cabe" id="inicio" data-hora="manha" aria-label="Um dia dentro do loft">
+  <script is:inline>
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.currentScript.parentElement.classList.add('vivo');
+  </script>
+  <div class="cena">
+    <div class="planta">
+      <Foto
+        arquivo="src/assets/plantas/casablanca-areas.webp"
+        sizes="(max-width: 820px) 30svh, 46svh"
+        larguras={[240, 360]}
+        prioridade
+      />
+    </div>
+    <div class="nevoa" aria-hidden="true"></div>
+
+    {
+      passos.map((s, i) => {
+        const Titulo = i ? 'h2' : 'h1';
+        return (
+          <div class:list={['passo', { on: i === 0 }]} id={s.id} data-hora={periodo(horaDe(s.relogio))} data-ambiente={s.ambiente}>
+            <p class="quando">
+              <span class="numero">{s.relogio}</span> {s.ambiente}
+            </p>
+            <Titulo>{s.titulo}</Titulo>
+            <p>{publico(s.texto)}</p>
+            {i === 0 && <Botao href={falar}>Falar com a N3</Botao>}
+          </div>
+        );
+      })
+    }
+
+    <div class="relogio" aria-hidden="true">
+      <div class="numero">{passos[0]?.relogio}</div>
+      <span>{passos[0]?.ambiente}</span>
+    </div>
+    <nav class="horas" aria-label="Horas do dia">
+      {
+        passos.map((s) => (
+          <a href={`#${s.id}`}>
+            <span class="hora">{s.relogio}</span> <span class="nome">{s.nome}</span>
+          </a>
+        ))
+      }
+    </nav>
+    <p class="nota"><span class="do3d">{AVISO_3D}.</span><span class="da-planta">Planta publicada pela N3. {AVISO_RENDER}.</span> Áreas internas; metragem da unidade no quadro oficial.</p>
+
+    <div class="fachada">
+      <div class="quadro">
+        <img src={fachada.src} srcset={fachada.srcSet.attribute} sizes="max(100vw, 160svh)" alt={altFachada} width="2200" height="1375" loading="lazy" decoding="async" />
+      </div>
+      <div class="lume" aria-hidden="true"></div>
+    </div>
+    <div class="fim" data-hora="noite">
+      <h2>{unidades ? `São ${unidades} lofts. Qual é o seu?` : 'Qual é o seu?'}</h2>
+      <Botao href={falar}>Consultar as unidades disponíveis</Botao>
+      <p class="legenda">{AVISO_RENDER}. Render da N3, com ajuste noturno da WAXLO.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* ---- Versão completa sem JS e com movimento reduzido ---- */
+  .planta {
+    padding: var(--e4) var(--margem) 0;
+  }
+
+  .planta :global(img) {
+    width: auto;
+    height: min(62svh, 34rem);
+    margin-inline: auto;
+  }
+
+  .planta :global(small) {
+    text-align: center;
+  }
+
+  .nevoa,
+  .relogio,
+  .lume {
+    display: none;
+  }
+
+  .passo {
+    padding: var(--e5) var(--margem);
+  }
+
+  .passo > p:not(.quando) {
+    max-width: 29rem;
+    margin: var(--e3) 0;
+    font-size: var(--t-guia);
+  }
+
+  .quando {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--e2);
+    margin-bottom: var(--e2);
+    font-weight: 500;
+  }
+
+  .quando .numero,
+  .relogio .numero {
+    font-size: clamp(2.5rem, 1.9rem + 2vw, 4.2rem);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .cabe:not(.vivo) .horas,
+  .cabe:not(.vivo) .nota {
+    display: none;
+  }
+
+  .fim {
+    padding: var(--e4) var(--margem) var(--e5);
+  }
+
+  .fim h2 {
+    margin-bottom: var(--e3);
+  }
+
+  .legenda {
+    margin-top: var(--e3);
+    color: var(--secundario);
+    font-size: var(--t-nota);
+  }
+
+  /* ---- Cena presa na tela ---- */
+  .vivo {
+    --ceu: var(--fundo);
+    height: 1050vh;
+    margin-top: calc(var(--altura-topo) * -1);
+    background: none;
+  }
+
+  .vivo .cena {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+    background: var(--ceu);
+  }
+
+  /* O centro da planta é a origem do 3D: os dois precisam ficar no mesmo ponto da tela. */
+  .vivo .planta {
+    position: absolute;
+    top: 51.5%;
+    left: 71%;
+    padding: 0;
+    transform: translate(-50%, -50%);
+    transition:
+      opacity 0.7s,
+      visibility 0.7s;
+  }
+
+  .vivo .planta :global(img) {
+    height: 62svh;
+    max-width: none;
+  }
+
+  .vivo .planta :global(small) {
+    display: none;
+  }
+
+  .vivo.com3d .planta,
+  .vivo.saindo .planta {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .vivo :global(canvas) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.7s;
+  }
+
+  .vivo.com3d :global(canvas) {
+    opacity: 1;
+  }
+
+  .vivo .nevoa {
+    position: absolute;
+    inset: 0;
+    display: block;
+    background:
+      linear-gradient(90deg, var(--ceu) 0, var(--ceu) 30%, transparent 52%),
+      linear-gradient(0deg, var(--ceu) 8%, transparent 22%), linear-gradient(180deg, var(--ceu) 6%, transparent 18%);
+    pointer-events: none;
+    transition: opacity 0.35s;
+  }
+
+  .vivo .passo,
+  .vivo .fim {
+    position: absolute;
+    z-index: 3;
+    left: var(--margem);
+    padding: 0;
+    background: none;
+    color: inherit;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.45s;
+  }
+
+  .vivo .passo {
+    top: 52%;
+    width: min(31rem, 38vw);
+    transform: translateY(-46%);
+  }
+
+  .vivo .on {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .vivo .passo h1 {
+    font-size: clamp(3.4rem, 7.2vw, 7.4rem);
+  }
+
+  .vivo .passo h2 {
+    font-size: clamp(3rem, 6vw, 6.2rem);
+  }
+
+  /* O relógio grande assume; o de cada passo continua lá para o leitor de tela. */
+  .vivo .quando {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .vivo .relogio {
+    position: absolute;
+    z-index: 3;
+    top: calc(var(--altura-topo) + 3svh);
+    left: var(--margem);
+    display: block;
+    font-weight: 500;
+  }
+
+  .vivo .horas {
+    position: absolute;
+    z-index: 4;
+    right: var(--margem);
+    bottom: 58px;
+    left: var(--margem);
+    display: flex;
+    border-top: 1px solid var(--linha);
+  }
+
+  .horas a {
+    position: relative;
+    display: flex;
+    flex: 1;
+    align-items: baseline;
+    gap: 0.6em;
+    min-height: var(--alvo);
+    padding: 14px 8px 8px 0;
+    font-weight: 500;
+    line-height: 1.3;
+    text-decoration: none;
+  }
+
+  .horas a:hover .nome,
+  .horas a[aria-current] .nome {
+    text-decoration: underline;
+    text-underline-offset: 6px;
+  }
+
+  .horas a::before {
+    position: absolute;
+    top: -2px;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: currentColor;
+    transform: scaleX(var(--p, 0));
+    transform-origin: left;
+    content: '';
+  }
+
+  .hora {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .vivo .nota {
+    position: absolute;
+    z-index: 3;
+    right: var(--margem);
+    bottom: 18px;
+    left: var(--margem);
+    font-size: var(--t-nota);
+    line-height: 1.35;
+  }
+
+  .vivo:not(.com3d) .do3d,
+  .vivo.com3d .da-planta {
+    display: none;
+  }
+
+  .vivo .relogio,
+  .vivo .horas,
+  .vivo .nota {
+    transition:
+      opacity 0.3s,
+      visibility 0.3s;
+  }
+
+  .vivo.saindo .relogio,
+  .vivo.saindo .horas,
+  .vivo.saindo .nota,
+  .vivo.saindo .nevoa {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  /* Na saída a câmera passa por paredes claras: o topo escurece para o logo continuar legível. */
+  .vivo .cena::after {
+    position: absolute;
+    z-index: 2;
+    inset: 0 0 auto;
+    height: calc(var(--altura-topo) * 2.2);
+    background: linear-gradient(var(--noite) 15%, transparent);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s;
+    content: '';
+  }
+
+  .vivo.saindo .cena::after {
+    opacity: 0.85;
+  }
+
+  .vivo .fachada {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    display: none;
+    overflow: hidden;
+    background: var(--noite);
+    visibility: hidden;
+  }
+
+  .vivo.perto .fachada {
+    display: block;
+  }
+
+  .vivo .quadro {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
+  }
+
+  .vivo .quadro img {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* O céu do render termina no verde da página, sem emenda. */
+  .vivo .quadro::after {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(var(--noite) 1%, transparent 24%);
+    content: '';
+  }
+
+  /* A luz do quarto, enquanto a janela ainda é maior que a tela. */
+  .vivo .lume {
+    position: absolute;
+    inset: 0;
+    display: block;
+    background: radial-gradient(
+      circle at 50% 60%,
+      color-mix(in srgb, var(--ouro) 45%, var(--papel)),
+      color-mix(in srgb, var(--ouro) 80%, var(--tarde)) 60%,
+      var(--ouro-texto) 115%
+    );
+  }
+
+  .vivo .fim {
+    top: calc(var(--altura-topo) + 3svh);
+    right: var(--margem);
+    bottom: 18px;
+    color: var(--papel);
+  }
+
+  /* Base escura para a legenda não brigar com as luzes da fachada. */
+  .vivo .fim::before {
+    position: absolute;
+    z-index: -1;
+    right: calc(var(--margem) * -1);
+    bottom: -18px;
+    left: calc(var(--margem) * -1);
+    height: 9rem;
+    background: linear-gradient(0deg, var(--noite) 45%, transparent);
+    content: '';
+  }
+
+  .vivo .fim h2 {
+    margin-bottom: var(--e2);
+    font-size: clamp(2.6rem, 4.4vw, 4.6rem);
+  }
+
+  .vivo .legenda {
+    position: absolute;
+    bottom: 0;
+    margin: 0;
+    color: var(--papel);
+  }
+
+  @media (max-width: 820px) {
+    .vivo .planta {
+      top: 31%;
+      left: 50%;
+    }
+
+    .vivo .planta :global(img) {
+      height: 36svh;
+    }
+
+    .vivo .nevoa {
+      background:
+        linear-gradient(0deg, var(--ceu) 40%, transparent 58%), linear-gradient(180deg, var(--ceu) 10%, transparent 20%);
+    }
+
+    .vivo .passo {
+      top: auto;
+      right: var(--margem);
+      bottom: 132px;
+      width: auto;
+      transform: none;
+    }
+
+    .vivo .passo h1 {
+      font-size: clamp(3rem, 14vw, 4.4rem);
+    }
+
+    .vivo .passo h2 {
+      font-size: clamp(2.7rem, 12vw, 4rem);
+    }
+
+    .vivo .passo > p:not(.quando) {
+      margin: 0.8rem 0 0;
+      font-size: var(--t-corpo);
+      line-height: 1.5;
+    }
+
+    .vivo .passo :global(.botao) {
+      margin-top: 1rem;
+    }
+
+    .vivo .relogio {
+      top: calc(var(--altura-topo) + 8px);
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .vivo .horas {
+      bottom: 62px;
+    }
+
+    .vivo .horas a {
+      padding-top: 10px;
+      font-size: var(--t-nota);
+    }
+
+    .vivo .nome {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .vivo .horas a[aria-current] {
+      font-weight: 700;
+    }
+
+    .vivo .nota {
+      bottom: 12px;
+    }
+  }
+</style>
+
+<script>
+  import { iniciarCabe } from './index.ts';
+
+  const raiz = document.querySelector<HTMLElement>('.cabe');
+  if (raiz) iniciarCabe(raiz);
+</script>
