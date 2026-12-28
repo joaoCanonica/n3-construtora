@@ -79,7 +79,7 @@ const estruturados = props.rota
     <main id="conteudo" tabindex="-1">
       <slot />
     </main>
-    <Rodape {...nav} />
+    <Rodape {...(nav.itens && { itens: [nav.itens] })} />
     <script>
       import { acompanharIndicacao } from '../lib/indicacao.ts';
       acompanharIndicacao();

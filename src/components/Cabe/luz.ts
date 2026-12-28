@@ -33,22 +33,18 @@ const LAMPADAS: readonly (readonly [number, number, number, number, number, bool
   [640, 866, 1.35, 3.4, 3.8, false],
   [360, 690, 2, 4.4, 3.6, false],
   [262, 800, 1.9, 1.6, 2.6, false],
-  [454, 484, 1.4, 2.6, 4.8, true],
+  [454, 484, 1.1, 2.6, 4.8, true],
 ];
 
-/** Pendentes e luminária de chão: entram na malha do prédio. */
+/** Luminária de chão e abajur: entram na malha do prédio. As outras luzes não têm peça à vista. */
 export function pendurarLampadas(o: Montagem): void {
-  const bola = () => new SphereGeometry(0.075, 24, 18);
-  for (const x of [560, 625]) {
-    o.forma(['luzSala'], bola(), X(x), 1.95, Z(750));
-    o.forma(tinta.preto, new CylinderGeometry(0.004, 0.004, 0.62, 6), X(x), 2.33, Z(750));
-  }
-  o.forma(['luzSala'], bola(), X(640), 1.35, Z(866));
+  o.forma(['luzSala'], new SphereGeometry(0.075, 24, 18), X(640), 1.35, Z(866));
   o.forma(tinta.ouro, new CylinderGeometry(0.012, 0.012, 1.3, 10), X(640), 0.65, Z(866));
   o.forma(tinta.ouro, new CylinderGeometry(0.12, 0.12, 0.02, 24), X(640), 0.01, Z(866));
-  // Pendente ao lado da cama, como no render da suíte.
-  o.forma(['luzQuarto'], new SphereGeometry(0.06, 24, 18), X(454), 1.4, Z(484));
-  o.forma(tinta.ouro, new CylinderGeometry(0.004, 0.004, 1.1, 6), X(454), 2, Z(484));
+  // Abajur na cabeceira. O corte do modelo não mostra o teto: nada pode ficar pendurado.
+  o.forma(['luzQuarto'], new SphereGeometry(0.06, 24, 18), X(454), 0.78, Z(484));
+  o.forma(tinta.ouro, new CylinderGeometry(0.008, 0.008, 0.72, 8), X(454), 0.36, Z(484));
+  o.forma(tinta.ouro, new CylinderGeometry(0.09, 0.09, 0.02, 24), X(454), 0.01, Z(484));
 }
 
 export function criarLuz(m: Materiais, estreita: boolean) {

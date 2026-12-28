@@ -4,74 +4,62 @@ import { porTrasDaParede } from '../../config/home.ts';
 import Foto from '../Foto.astro';
 
 const fatos = porTrasDaParede.filter((f) => publico(f.texto));
+const fotos = fatos.flatMap((f) => (f.foto ? [f.foto] : []));
 ---
 
 <section class="secao" id="parede" data-hora="dia">
-  <h2>Por trás da parede</h2>
-  <div class="fatos">
-    {
-      fatos.map((f) => (
-        <div class="fato">
-          <div class="imagem">
-            <Foto arquivo={f.imagem} sizes="(max-width: 820px) 100vw, 50vw" larguras={[390, 540]} />
+  <div class="grade">
+    <div class="fotos">
+      {
+        fotos.map((f) => (
+          <div>
+            <Foto arquivo={f.arquivo} sizes="(max-width: 820px) 46vw, 26vw" larguras={[240, 390, 540]} />
             <p class="legenda">{f.legenda}</p>
           </div>
-          <div class="texto">
-            <h3>{f.titulo}</h3>
-            <p>{publico(f.texto)}</p>
-          </div>
-        </div>
-      ))
-    }
+        ))
+      }
+    </div>
+    <div>
+      <h2>O que a parede esconde.</h2>
+      <p class="guia">Depois do reboco ninguém mais vê. Por isso mostramos antes.</p>
+      <dl>
+        {
+          fatos.map((f) => (
+            <div>
+              <dt>{f.titulo}</dt>
+              <dd>{publico(f.texto)}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
   </div>
 </section>
 
 <style>
-  .fatos {
-    margin-top: var(--e5);
-  }
-
-  /* Cada fato numa posição diferente, como quem anda pela obra. */
-  .fato {
+  .grade {
     display: grid;
-    grid-template-columns: repeat(12, 1fr);
-    align-items: end;
-    column-gap: clamp(20px, 2.4vw, 40px);
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(36px, 7vw, 130px);
   }
 
-  .fato + .fato {
+  /* Duas fotos desencontradas, do tamanho que os quadros do vídeo aguentam sem borrar. */
+  .fotos {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    align-items: start;
+    gap: clamp(14px, 1.6vw, 28px);
+  }
+
+  .fotos > :nth-child(2) {
     margin-top: var(--e6);
   }
 
-  .imagem {
-    grid-column: 1 / 8;
-    margin-left: calc(var(--margem) * -1);
-  }
-
-  .texto {
-    grid-column: 8 / 13;
-    padding-bottom: calc(var(--e3) + var(--t-nota));
-  }
-
-  .fato:nth-child(2) .imagem {
-    grid-column: 7 / 13;
-    grid-row: 1;
-    margin-left: 0;
-  }
-
-  .fato:nth-child(2) .texto {
-    grid-column: 2 / 7;
-    grid-row: 1;
-    align-self: center;
-  }
-
-  .fato:nth-child(3) .imagem {
-    grid-column: 3 / 8;
-    margin-left: 0;
-  }
-
-  .imagem :global(img) {
+  .fotos :global(img) {
     width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
   }
 
   .legenda {
@@ -80,42 +68,36 @@ const fatos = porTrasDaParede.filter((f) => publico(f.texto));
     font-size: var(--t-nota);
   }
 
-  .fato:first-child .legenda {
-    margin-left: var(--margem);
+  dl {
+    max-width: 34rem;
+    margin-top: var(--e4);
   }
 
-  h3 {
-    font-size: clamp(2rem, 1.6rem + 1.6vw, 3.2rem);
+  dl div {
+    padding: var(--e3) 0;
+    border-top: 1px solid var(--linha);
   }
 
-  .texto p {
-    max-width: 27rem;
-    margin-top: var(--e2);
-    font-size: var(--t-guia);
+  dt {
+    font: 300 var(--t-item) / 1.1 var(--fonte-titulo);
+    font-variant-numeric: lining-nums;
+  }
+
+  dd {
+    margin-top: var(--e1);
   }
 
   @media (max-width: 820px) {
-    .fato {
-      display: block;
+    .grade {
+      grid-template-columns: 1fr;
     }
 
-    .fato + .fato {
-      margin-top: var(--e5);
+    .fotos {
+      order: 2;
     }
 
-    .imagem,
-    .fato:nth-child(2) .imagem,
-    .fato:nth-child(3) .imagem {
-      margin-inline: calc(var(--margem) * -1);
-    }
-
-    .legenda,
-    .fato:first-child .legenda {
-      margin-inline: var(--margem);
-    }
-
-    .texto {
-      padding: var(--e3) 0 0;
+    .fotos > :nth-child(2) {
+      margin-top: var(--e4);
     }
   }
 </style>

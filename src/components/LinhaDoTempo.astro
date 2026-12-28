@@ -68,7 +68,15 @@ const { rotulo, marcos } = Astro.props;
   .data {
     display: flex;
     align-items: flex-end;
+    padding: var(--e2);
+    border: 1px solid var(--linha);
+    background: color-mix(in srgb, var(--texto) 6%, transparent);
     aspect-ratio: 4 / 5;
+  }
+
+  .previsto .data {
+    border-style: dashed;
+    background: none;
   }
 
   .data .numero {

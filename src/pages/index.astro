@@ -4,13 +4,14 @@ import Botao from '../components/Botao.astro';
 import Cabe from '../components/Cabe/Cabe.astro';
 import Conta from '../components/home/Conta.astro';
 import Historia from '../components/home/Historia.astro';
+import Corretor from '../components/home/Corretor.astro';
 import Parede from '../components/home/Parede.astro';
+import Pronto from '../components/home/Pronto.astro';
+import Visita from '../components/home/Visita.astro';
 import LinhaDoTempo from '../components/LinhaDoTempo.astro';
 import { publico } from '../config/campo.ts';
-import { empresa } from '../config/empresa.ts';
 import Base from '../layouts/Base.astro';
 import { marcosDe } from '../lib/diario.ts';
-import { linkWhatsApp } from '../lib/contato.ts';
 import { dataPorExtenso } from '../lib/formato.ts';
 import { paginaPronta } from '../lib/navegacao.ts';
 
@@ -23,8 +24,8 @@ const bairro = publico(dados.bairro);
 const areaMin = publico(dados.areaMin);
 const areaMax = publico(dados.areaMax);
 const previsao = publico(dados.previsaoEntrega);
-const google = publico(empresa.notaGoogle);
-const maps = publico(empresa.googleMaps);
+// Aqui só entra marco com foto, além do que ainda vem. O diário completo fica em /obra.
+const marcos = (await marcosDe(casablanca.id)).filter((m) => m.imagem || m.previsto);
 ---
 
 <Base rota="/">
@@ -38,61 +39,15 @@ const maps = publico(empresa.googleMaps);
       {previsao && `A previsão de entrega informada é ${dataPorExtenso(previsao)}. `}
       As datas abaixo são as que a própria N3 publicou.
     </p>
-    <LinhaDoTempo rotulo="Diário da obra" marcos={await marcosDe('casablanca')} />
+    <LinhaDoTempo rotulo="Diário da obra" marcos={marcos} />
     {paginaPronta('/obra') && <Botao href="/obra" variante="texto">Ver o diário completo</Botao>}
   </section>
 
   <Parede />
+  <Pronto />
   <Conta />
   <Historia />
 
-  {
-    google && (
-      <section class="secao" id="avaliacoes" data-hora="papel">
-        <h2>
-          Nota {google.nota.toLocaleString('pt-BR', { minimumFractionDigits: 1 })} no Google, com {google.avaliacoes} avaliações.
-        </h2>
-        <p class="guia">
-          Lida em {dataPorExtenso(google.lidaEm)}. Vale ler o que cada cliente escreveu, direto na fonte.
-        </p>
-        {maps && (
-          <p class="acao">
-            <Botao href={maps} variante="texto">
-              Ler as avaliações no Google
-            </Botao>
-          </p>
-        )}
-      </section>
-    )
-  }
-
-  <section class="secao corretor" id="corretor" data-hora="ouro">
-    <div>
-      <h2>Corretor, seu material fica aqui.</h2>
-      <p class="guia">
-        Planta, imagens e a situação da obra num lugar só, para você mandar ao cliente na hora.
-      </p>
-    </div>
-    {
-      paginaPronta('/corretores') ? (
-        <Botao href="/corretores">Ver o material</Botao>
-      ) : (
-        <Botao href={linkWhatsApp({ tipo: 'corretor' })}>Pedir acesso</Botao>
-      )
-    }
-  </section>
+  <Corretor />
+  <Visita nome={nome} bairro={bairro} />
 </Base>
-
-<style>
-  .acao {
-    margin-top: var(--e2);
-  }
-
-  .corretor {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: var(--e4);
-  }
-</style>

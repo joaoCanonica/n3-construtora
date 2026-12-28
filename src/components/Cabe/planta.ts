@@ -109,14 +109,6 @@ export function erguerParedes(o: Montagem): void {
   o.caixa(tinta.marmore, 320, 543, 333, 657, 1.1, 0.025, { r: 0.008 });
 }
 
-/** Antes de a câmera sair pela janela, as paredes cortadas sobem e o teto fecha: de fora, é um quarto de verdade. */
-export function fecharQuarto(o: Montagem): void {
-  o.entrar(0.783, 0.018);
-  o.caixa(tinta.parede, 330, 524.5, 660, 535.5, MEIA, ALTA - MEIA);
-  o.caixa(tinta.parede, 659.5, 290, 675, 535.5, MEIA, ALTA - MEIA);
-  o.caixa(tinta.branco, 322, 281, 675, 536, ALTA, 0.08);
-}
-
 export type Portas = { entrada: Mesh; quarto: Mesh; banheiro: Mesh };
 
 /** As portas giram, então ficam fora da malha única. px e pz são a dobradiça. */
