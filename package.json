@@ -14,6 +14,7 @@
     "preview": "astro preview",
     "midia": "node scripts/manifesto.ts",
     "test": "vitest run",
+    "qa": "node scripts/qa.ts",
     "check": "astro check && vitest run && node scripts/manifesto.ts --conferir"
   },
   "dependencies": {
@@ -29,7 +30,9 @@
     "@fontsource/alegreya-sans": "^6.0.0",
     "@types/node": "^22.20.8",
     "@types/three": "0.188.0",
+    "axe-core": "4.14.1",
     "fontkitten": "^1.0.3",
+    "playwright": "1.63.0",
     "typescript": "6.0.3",
     "vitest": "^5.1.2"
   }

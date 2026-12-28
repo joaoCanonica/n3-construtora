@@ -13,7 +13,7 @@ interface Props {
   /** Imagem principal da página: carrega primeiro. */
   prioridade?: boolean;
 }
-const { arquivo, sizes, larguras = [360, 540, 720, 1080, 1440, 2160], prioridade = false } = Astro.props;
+const { arquivo, sizes, larguras = [360, 540, 780, 1080, 1440, 2160], prioridade = false } = Astro.props;
 
 const arquivos = import.meta.glob<{ default: ImageMetadata }>('/src/assets/**/*.{webp,jpg,png,avif}');
 const carregar = arquivos[`/${arquivo}`];
@@ -30,6 +30,7 @@ const widths = [...larguras.filter((l) => l < imagem.width), imagem.width];
     widths={widths}
     sizes={sizes}
     loading={prioridade ? 'eager' : 'lazy'}
+    {...(prioridade && { quality: 68 })}
     fetchpriority={prioridade ? 'high' : 'auto'}
   />
   {ilustrativa && <AvisoIlustrativo />}

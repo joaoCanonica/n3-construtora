@@ -140,6 +140,7 @@ export function iniciarCabe(raiz: HTMLElement): void {
   }
 
   depoisDoLcp(async () => {
+    if (!temPlacaDeVideo()) return;
     try {
       const { montarCena } = await import('./cena.ts');
       const nova = await montarCena(tela, () => {
@@ -162,6 +163,16 @@ export function iniciarCabe(raiz: HTMLElement): void {
       console.warn('Abertura sem 3D: a planta fica no lugar.', erro);
     }
   });
+}
+
+/** Sem placa de vídeo o navegador desenha o 3D no processador e a página trava. Nesse caso a planta fica, e nada é baixado. */
+function temPlacaDeVideo(): boolean {
+  const gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
+  if (!gl) return false;
+  // Nem todo navegador se declara lento. O nome do renderizador entrega quando é o processador que desenha.
+  const nome = String(gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER));
+  gl.getExtension('WEBGL_lose_context')?.loseContext();
+  return !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(nome);
 }
 
 /** O Three.js só começa a baixar depois que a página terminou de aparecer e ficou ociosa. */
