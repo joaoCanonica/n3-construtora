@@ -14,7 +14,9 @@ export default defineConfig({
       provider: fontProviders.local(),
       name: 'Alegreya Sans',
       cssVariable: '--fonte-alegreya',
-      fallbacks: ['sans-serif'],
+      // A reserva automática sai mais larga e quebra o título em uma linha a mais. As nossas estão em global.css.
+      optimizedFallbacks: false,
+      fallbacks: ['Reserva Arial', 'Reserva Roboto', 'sans-serif'],
       options: {
         variants: [
           {

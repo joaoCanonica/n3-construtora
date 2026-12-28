@@ -9,6 +9,7 @@ import LinhaDoTempo from '../components/LinhaDoTempo.astro';
 import { publico } from '../config/campo.ts';
 import { empresa } from '../config/empresa.ts';
 import Base from '../layouts/Base.astro';
+import { marcosDe } from '../lib/diario.ts';
 import { linkWhatsApp } from '../lib/contato.ts';
 import { dataPorExtenso } from '../lib/formato.ts';
 import { paginaPronta } from '../lib/navegacao.ts';
@@ -40,7 +41,7 @@ const maps = publico(empresa.googleMaps);
       {previsao && `A previsão de entrega informada é ${dataPorExtenso(previsao)}. `}
       As datas abaixo são as que a própria N3 publicou.
     </p>
-    <LinhaDoTempo rotulo="Diário da obra" marcos={dados.marcos} />
+    <LinhaDoTempo rotulo="Diário da obra" marcos={await marcosDe('casablanca')} />
     {paginaPronta('/obra') && <Botao href="/obra" variante="texto">Ver o diário completo</Botao>}
   </section>
 

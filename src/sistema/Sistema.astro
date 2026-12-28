@@ -1,4 +1,5 @@
 ---
+import { marcosDe } from '../lib/diario.ts';
 import { getEntry } from 'astro:content';
 import AvisoIlustrativo from '../components/AvisoIlustrativo.astro';
 import Botao from '../components/Botao.astro';
@@ -61,7 +62,7 @@ const tamanhos = ['abertura', 'titulo', 'numero', 'item'];
 
   <section class="secao" data-hora="noite">
     <h2>A obra, do jeito que ela está.</h2>
-    <LinhaDoTempo rotulo="Diário da obra" marcos={d.marcos} />
+    <LinhaDoTempo rotulo="Diário da obra" marcos={await marcosDe('casablanca')} />
   </section>
 
   <section class="secao" id="espelho" data-hora="noite">

@@ -3,6 +3,7 @@ import { getCollection, getEntry } from 'astro:content';
 import { publico } from '../../config/campo.ts';
 import { fachadas } from '../../config/fachadas.ts';
 import Base from '../../layouts/Base.astro';
+import { marcosDe } from '../../lib/diario.ts';
 import { linkWhatsApp } from '../../lib/contato.ts';
 import { metros } from '../../lib/espelho.ts';
 import { dataPorExtenso } from '../../lib/formato.ts';
@@ -23,6 +24,7 @@ const { id, descricao } = Astro.props;
 const entrada = await getEntry('empreendimentos', id);
 if (!entrada) throw new Error(`${id} não está em src/config/empreendimentos.ts`);
 const d = entrada.data;
+const marcos = await marcosDe(entrada.id);
 const unidades = (await getCollection('unidades', (u) => u.data.empreendimento.id === id)).map((u) => u.data);
 
 const SITUACAO = { 'em-obra': 'Em obra', entregue: 'Entregue', lancamento: 'Lançamento' } as const;
@@ -112,11 +114,11 @@ const mapa = bairro && `https://www.google.com/maps/search/?api=1&query=${encode
   }
 
   {
-    d.marcos.length > 0 && (
+    marcos.length > 0 && (
       <section class="secao" id="obra" data-hora="noite">
         <h2>A obra, do jeito que ela está.</h2>
         <p class="guia">As datas abaixo são as que a própria N3 publicou.</p>
-        <LinhaDoTempo rotulo={`Diário da obra do ${d.nome}`} marcos={d.marcos} />
+        <LinhaDoTempo rotulo={`Diário da obra do ${d.nome}`} marcos={marcos} />
         {paginaPronta('/obra') && (
           <Botao href="/obra" variante="texto">
             Ver o diário completo
@@ -142,6 +144,7 @@ const mapa = bairro && `https://www.google.com/maps/search/?api=1&query=${encode
       ]}
     />
     {d.detalhes.length > 0 && <p class="nota">Itens mostrados pela N3 na visita à obra. O que vale no contrato é o memorial descritivo.</p>}
+    <Botao href="/antes-de-comprar" variante="texto">O que perguntar antes de comprar</Botao>
   </section>
 
   {
@@ -152,6 +155,11 @@ const mapa = bairro && `https://www.google.com/maps/search/?api=1&query=${encode
           {mapa && (
             <Botao href={mapa} variante="texto">
               Ver o bairro no mapa
+            </Botao>
+          )}
+          {cidade === 'Tijucas' && (
+            <Botao href="/tijucas" variante="texto">
+              Conhecer Tijucas em números
             </Botao>
           )}
           <Botao href={falar}>Combinar uma conversa</Botao>

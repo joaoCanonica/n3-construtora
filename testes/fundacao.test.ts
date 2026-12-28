@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { aviso, bloqueante, confirmado, publico } from '../src/config/campo.ts';
+import { dados } from '../src/config/dados.ts';
 import { empreendimentos } from '../src/config/empreendimentos.ts';
-import { empresa } from '../src/config/empresa.ts';
 import { empreendimento } from '../src/config/esquema.ts';
 import { ehPrevia } from '../src/lib/ambiente.ts';
 import { linkWhatsApp } from '../src/lib/contato.ts';
@@ -35,7 +35,6 @@ describe('empreendimentos', () => {
     expect(publico(c.situacao)).toBe('em-obra');
     expect(publico(c.unidades)).toBe(26);
     expect(publico(c.previsaoEntrega)).toBe('2027-09');
-    expect(c.marcos).toHaveLength(7);
   });
 
   it('obra não entregue exige registro e cartório, e eles não podem ser só aviso', () => {
@@ -54,16 +53,19 @@ describe('empreendimentos', () => {
 
   it('toda mídia citada pode ser publicada', () => {
     for (const e of empreendimentos) {
-      const doMarco = (e.marcos ?? []).flatMap((m) => [m.v?.imagem, m.v?.video]);
-      for (const a of [e.capa, ...(e.galeria ?? []).map((g) => g.arquivo), ...(e.plantas ?? []).map((p) => p.v?.arquivo), ...doMarco]) if (a) expect(() => midia(a)).not.toThrow();
+      for (const a of [e.capa, ...(e.galeria ?? []).map((g) => g.arquivo), ...(e.plantas ?? []).map((p) => p.v?.arquivo)]) if (a) expect(() => midia(a)).not.toThrow();
     }
   });
 });
 
 describe('pendências', () => {
   it('lista exatamente os bloqueantes conhecidos', () => {
-    const lista = reunir({ empresa, empreendimentos, midia: manifesto });
+    const lista = reunir({ ...dados, midia: manifesto });
     expect(lista.filter((p) => p.s === 'bloqueante').map((p) => p.onde)).toEqual([
+      'perguntas.afetacao.casablanca',
+      'perguntas.vaga.casablanca',
+      'perguntas.temporada.casablanca',
+      'perguntas.conserto.casablanca',
       'casablanca.registroIncorporacao',
       'casablanca.cartorio',
       'cartier.situacao',

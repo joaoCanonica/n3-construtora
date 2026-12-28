@@ -65,3 +65,11 @@ describe('formato', () => {
     expect(dataCurta('2027-09')).toBe('09/27');
   });
 });
+
+describe('global.css', () => {
+  it('os @import vêm antes de qualquer regra, senão o navegador ignora os tokens', () => {
+    const css = readFileSync('src/styles/global.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(css.trimStart().startsWith('@import')).toBe(true);
+    expect(css.lastIndexOf('@import')).toBeLessThan(css.indexOf('{'));
+  });
+});

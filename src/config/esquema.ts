@@ -14,13 +14,16 @@ export const dataParcial = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])(-(0[1-9]|[12
 
 const arquivo = z.string().regex(/^(src\/assets|public)\//, 'Use o caminho a partir da raiz do projeto');
 
+/** Um arquivo em src/config/diario por marco. O post da N3 é a fonte e vira link na página. */
 export const marco = z.object({
   data: dataParcial,
   titulo: z.string().min(1),
-  texto: z.string().min(1),
+  post: z.string().regex(/^[\w-]+$/, 'Use só o código do post, o que vem depois de /p/'),
   imagem: arquivo.optional(),
   video: arquivo.optional(),
   previsto: z.boolean().default(false),
+  /** Ainda sem confirmação: não aparece no site. */
+  rascunho: z.boolean().default(false),
 });
 
 const metros = z.number().positive();
@@ -42,6 +45,7 @@ export const empreendimento = z
     bairro: campoDe(z.string().min(1)).optional(),
     endereco: campoDe(z.string().min(1)).optional(),
     situacao: campoDe(z.enum(['entregue', 'em-obra', 'lancamento'])),
+    inicio: campoDe(z.number().int().min(2010)).optional(),
     /** Ano da entrega. Obra ainda não entregue usa previsaoEntrega. */
     ano: campoDe(z.number().int().min(2010)).optional(),
     unidades: campoDe(z.number().int().positive()),
@@ -50,7 +54,6 @@ export const empreendimento = z
     registroIncorporacao: campoDe(z.string().min(1)).optional(),
     cartorio: campoDe(z.string().min(1)).optional(),
     previsaoEntrega: campoDe(dataParcial).optional(),
-    marcos: z.array(campoDe(marco)).default([]),
     capa: arquivo.optional(),
     galeria: z.array(foto).default([]),
     plantas: z.array(campoDe(planta)).default([]),

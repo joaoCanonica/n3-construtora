@@ -3,13 +3,13 @@ import { getCollection } from 'astro:content';
 import { publico } from '../config/campo.ts';
 import { empresa } from '../config/empresa.ts';
 import { linkWhatsApp } from '../lib/contato.ts';
-import { itensProntos, type ItemNav } from '../lib/navegacao.ts';
+import { itensDoRodape, type ItemNav } from '../lib/navegacao.ts';
 import Marca from './Marca.astro';
 
 interface Props {
   itens?: ItemNav[];
 }
-const { itens = itensProntos } = Astro.props;
+const { itens = itensDoRodape } = Astro.props;
 
 const e = publico(empresa.endereco);
 const email = publico(empresa.email);

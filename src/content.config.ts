@@ -1,6 +1,7 @@
 import { defineCollection, reference } from 'astro:content';
+import { glob } from 'astro/loaders';
 import { empreendimentos as dados } from './config/empreendimentos.ts';
-import { empreendimento, unidade } from './config/esquema.ts';
+import { empreendimento, marco, unidade } from './config/esquema.ts';
 import { unidades as dadosUnidades } from './config/unidades.ts';
 import { conferirUnidades } from './lib/espelho.ts';
 
@@ -19,4 +20,10 @@ const unidades = defineCollection({
   schema: unidade.extend({ empreendimento: reference('empreendimentos') }),
 });
 
-export const collections = { empreendimentos, unidades };
+// Um arquivo por marco, na pasta do prédio. Publicar um marco novo é criar um arquivo.
+const diario = defineCollection({
+  loader: glob({ base: './src/config/diario', pattern: '*/*.md' }),
+  schema: marco,
+});
+
+export const collections = { empreendimentos, unidades, diario };

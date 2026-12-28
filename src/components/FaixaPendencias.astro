@@ -1,11 +1,10 @@
 ---
 // Só em dev: Base.astro não inclui esta faixa no build.
-import { empreendimentos } from '../config/empreendimentos.ts';
-import { empresa } from '../config/empresa.ts';
+import { dados } from '../config/dados.ts';
 import { manifesto } from '../lib/midia.ts';
 import { reunir } from '../lib/pendencias.ts';
 
-const pendencias = reunir({ empresa, empreendimentos, midia: manifesto });
+const pendencias = reunir({ ...dados, midia: manifesto });
 const bloqueantes = pendencias.filter((p) => p.s === 'bloqueante').length;
 ---
 

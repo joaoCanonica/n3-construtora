@@ -1,8 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import type { AstroIntegration } from 'astro';
 import { AstroError } from 'astro/errors';
-import { empreendimentos } from '../config/empreendimentos.ts';
-import { empresa } from '../config/empresa.ts';
+import { dados } from '../config/dados.ts';
 import { ehPrevia } from '../lib/ambiente.ts';
 import { manifestoMidia } from '../lib/manifesto.ts';
 import { reunir } from '../lib/pendencias.ts';
@@ -18,7 +17,7 @@ export default function trava(): AstroIntegration {
       },
       'astro:build:start': async ({ logger }) => {
         const midia = manifestoMidia.parse(JSON.parse(await readFile(manifesto, 'utf8')));
-        const todas = reunir({ empresa, empreendimentos, midia });
+        const todas = reunir({ ...dados, midia });
         const avisos = todas.filter((p) => p.s === 'aviso');
         const bloqueantes = todas.filter((p) => p.s === 'bloqueante');
         for (const p of avisos) logger.warn(`aviso: ${p.onde}. ${p.motivo}`);

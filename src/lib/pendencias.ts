@@ -23,14 +23,13 @@ export const pendenciasDeMidia = (itens: ItemMidia[]): Pendencia[] =>
     return motivo ? [{ onde: i.arquivo, s: 'bloqueante' as const, motivo }] : [];
   });
 
-export function reunir(fontes: {
-  empresa: unknown;
-  empreendimentos: { id: string }[];
-  midia: ItemMidia[];
-}): Pendencia[] {
+type Fontes = { empreendimentos: { id: string }[]; midia: ItemMidia[] } & Record<string, unknown>;
+
+/** Bloqueantes primeiro. Todo grupo de config entra por src/config/dados.ts. */
+export function reunir({ empreendimentos, midia, ...grupos }: Fontes): Pendencia[] {
   return [
-    ...pendenciasDe(fontes.empresa, 'empresa'),
-    ...fontes.empreendimentos.flatMap((e) => pendenciasDe(e, e.id)),
-    ...pendenciasDeMidia(fontes.midia),
+    ...Object.entries(grupos).flatMap(([nome, grupo]) => pendenciasDe(grupo, nome)),
+    ...empreendimentos.flatMap((e) => pendenciasDe(e, e.id)),
+    ...pendenciasDeMidia(midia),
   ].sort((a, b) => Number(b.s === 'bloqueante') - Number(a.s === 'bloqueante'));
 }

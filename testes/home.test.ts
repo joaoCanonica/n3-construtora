@@ -21,7 +21,7 @@ describe('home', () => {
 
   it('nenhum texto usa expressão proibida', () => {
     const proibido = /garantid|excelência|sonho|40% ao ano|70 mil|100 mil|patrimônio que conta|AggregateRating/i;
-    for (const a of globSync('src/{pages,components,config,layouts,lib}/**/*.{astro,ts}')) {
+    for (const a of globSync('src/{pages,components,config,layouts,lib}/**/*.{astro,ts,md}')) {
       expect(readFileSync(a, 'utf8'), a).not.toMatch(proibido);
     }
   });

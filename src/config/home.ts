@@ -1,7 +1,7 @@
 import { type Campo, confirmado } from './campo.ts';
 
 const TOUR = 'Tour do Casablanca, Instagram da N3, publicação DgirIVhzdRZ, 04/12/2026';
-const HISTORIA = 'História contada pela N3 no Instagram, dezembro de 2026';
+const STORIES = 'Stories "Sobre nós" da N3 (I2 a I6 do mapa de mídia)';
 
 export type Fato = { titulo: string; texto: Campo<string>; imagem: string; legenda: string };
 
@@ -29,18 +29,22 @@ export const porTrasDaParede: Fato[] = [
   },
 ];
 
-// O ano do Carménère e a origem do nome Amanda Luiza esperam a N3 (ver empreendimentos.ts e empresa.ts).
+/** Os stories dão o ano em que cada obra começou, não o da entrega. */
 export const historia: { ano: number; texto: Campo<string> }[] = [
   {
     ano: 2010,
-    texto: confirmado('Fabrício e Luciane constroem o Bella Cassia, em Blumenau. São três unidades.', HISTORIA),
+    texto: confirmado(
+      'Fabrício e Luciane começam em Blumenau, com a reforma de uma casa. Depois vem o Bella Cassia, com três unidades.',
+      STORIES,
+    ),
   },
-  { ano: 2014, texto: confirmado('Residencial Amanda Luiza, com cinco unidades.', HISTORIA) },
-  { ano: 2020, texto: confirmado('Chegada a Tijucas, com o Tannat.', HISTORIA) },
+  { ano: 2014, texto: confirmado('Começa o Residencial Amanda Luiza, com cinco unidades.', STORIES) },
+  { ano: 2020, texto: confirmado('Chegada a Tijucas, com os sobrados do Tannat.', STORIES) },
+  { ano: 2021, texto: confirmado('Começa o Carménère, de 1 quarto, já em estilo loft.', STORIES) },
   {
     ano: 2024,
     texto: confirmado(
-      'Entrega do Merlot. A N3 chega a 37 unidades entregues.',
+      'Entrega do Merlot, em setembro. No mesmo ano, a N3 publica a soma de 37 unidades entregues.',
       'Instagram da N3: publicação DAbfUJ4P-YS e story de 2024 (I7 do mapa de mídia)',
     ),
   },

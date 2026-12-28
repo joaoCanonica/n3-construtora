@@ -13,7 +13,7 @@ export const empreendimentos: EntradaEmpreendimento[] = [
     nome: 'Bella Cassia',
     cidade: confirmado('Blumenau', INVESTIGACAO),
     situacao: confirmado('entregue', INVESTIGACAO),
-    ano: confirmado(2010, INVESTIGACAO),
+    ano: aviso(null, 'O story da N3 dá o ano do início, não o da entrega. Confirmar'),
     unidades: confirmado(3, INVESTIGACAO),
   },
   {
@@ -21,7 +21,8 @@ export const empreendimentos: EntradaEmpreendimento[] = [
     nome: 'Amanda Luiza',
     cidade: confirmado('Blumenau', INVESTIGACAO),
     situacao: confirmado('entregue', INVESTIGACAO),
-    ano: confirmado(2014, INVESTIGACAO),
+    inicio: confirmado(2014, 'Story "Sobre nós" da N3 (I4 do mapa de mídia)'),
+    ano: aviso(null, 'O story da N3 dá o ano do início, não o da entrega. Confirmar'),
     unidades: confirmado(5, INVESTIGACAO),
   },
   {
@@ -29,7 +30,8 @@ export const empreendimentos: EntradaEmpreendimento[] = [
     nome: 'Tannat',
     cidade: confirmado('Tijucas', INVESTIGACAO),
     situacao: confirmado('entregue', INVESTIGACAO),
-    ano: confirmado(2020, INVESTIGACAO),
+    inicio: confirmado(2020, 'Story "Sobre nós" da N3 (I5 do mapa de mídia)'),
+    ano: aviso(null, 'O story da N3 dá o ano do início, não o da entrega. Confirmar'),
     unidades: aviso(null, FALTA_N3),
   },
   {
@@ -38,7 +40,8 @@ export const empreendimentos: EntradaEmpreendimento[] = [
     cidade: confirmado('Tijucas', INVESTIGACAO),
     bairro: confirmado('Areias', INVESTIGACAO),
     situacao: confirmado('entregue', INVESTIGACAO),
-    ano: aviso(null, 'O story da N3 diz 2021, mas há publicações da obra em 2022. Confirmar o ano da entrega'),
+    inicio: confirmado(2021, 'Story "Sobre nós" da N3 (I6 do mapa de mídia)'),
+    ano: aviso(null, 'O story da N3 dá o ano do início, não o da entrega. Confirmar'),
     unidades: aviso(null, FALTA_N3),
   },
   {
@@ -48,12 +51,6 @@ export const empreendimentos: EntradaEmpreendimento[] = [
     situacao: confirmado('entregue', post('DAbfUJ4P-YS')),
     ano: confirmado(2024, post('DAbfUJ4P-YS')),
     unidades: aviso(18, PEDIDO),
-    marcos: [
-      confirmado(
-        { data: '2024-09', titulo: 'Entrega das chaves', texto: 'Merlot entregue.' },
-        post('DAbfUJ4P-YS'),
-      ),
-    ],
   },
   {
     id: 'casablanca',
@@ -71,65 +68,6 @@ export const empreendimentos: EntradaEmpreendimento[] = [
     registroIncorporacao: bloqueante(null, `${FALTA_N3}. Exigido pela Lei 4.591/64, art. 32, § 3º`),
     cartorio: bloqueante(null, `${FALTA_N3}. Exigido pela Lei 4.591/64, art. 32, § 3º`),
     previsaoEntrega: confirmado('2027-09', post('Dfp9oJaz2gG')),
-    marcos: [
-      confirmado(
-        { data: '2025-04-28', titulo: 'Sapatas', texto: 'Concretagem da fundação.' },
-        post('DJnCySFSIUd'),
-      ),
-      confirmado(
-        {
-          data: '2025-06',
-          titulo: 'Primeira laje',
-          texto: 'Mais de 58\u00a0m³ de concreto.',
-          imagem: 'src/assets/obra/laje1.webp',
-          video: 'public/video/obra-laje-1.mp4',
-        },
-        post('DLSmmjuMNgC'),
-      ),
-      confirmado(
-        {
-          data: '2025-07-23',
-          titulo: 'Segunda laje',
-          texto: 'Mais de 60\u00a0m³ de concreto.',
-          imagem: 'src/assets/obra/laje2.webp',
-          video: 'public/video/obra-laje-2.mp4',
-        },
-        post('DMtDmAuSGio'),
-      ),
-      confirmado(
-        {
-          data: '2025-08',
-          titulo: 'Terceira laje',
-          texto: 'Estrutura em 80%, segundo a N3.',
-          imagem: 'src/assets/obra/laje3.webp',
-          video: 'public/video/obra-laje-3.mp4',
-        },
-        post('DOCK9QZDizv'),
-      ),
-      confirmado(
-        {
-          data: '2025-10',
-          titulo: 'Última laje',
-          texto: 'O prédio chega à altura final.',
-          imagem: 'src/assets/obra/laje4.webp',
-          video: 'public/video/obra-laje-4.mp4',
-        },
-        post('DQUtq2ajqQe'),
-      ),
-      confirmado(
-        {
-          data: '2026-11',
-          titulo: 'Por dentro',
-          texto: 'Porcelanato e gesso colocados. Janelas a instalar.',
-          imagem: 'src/assets/obra/porcelanato.webp',
-        },
-        post('Dfp9oJaz2gG'),
-      ),
-      confirmado(
-        { data: '2027-09', titulo: 'Chaves', texto: 'Previsão de entrega.', previsto: true },
-        post('Dfp9oJaz2gG'),
-      ),
-    ],
     capa: 'src/assets/casablanca/perspectiva.webp',
     galeria: [
       { arquivo: 'src/assets/casablanca/fachada-dia.webp', legenda: 'Fachada' },

@@ -1,5 +1,25 @@
 @import './tokens.css';
 
+/* A fonte do aparelho com a largura média da Alegreya Sans 300, medida nos títulos do site: evita salto
+   quando ela chega. Arial no computador e no iPhone, Liberation no Linux, Roboto no Android. */
+@font-face {
+  font-family: 'Reserva Arial';
+  size-adjust: 84.3%;
+  ascent-override: 106.7%;
+  descent-override: 35.6%;
+  line-gap-override: 0%;
+  src: local('Arial'), local('Liberation Sans');
+}
+
+@font-face {
+  font-family: 'Reserva Roboto';
+  size-adjust: 84.8%;
+  ascent-override: 106.1%;
+  descent-override: 35.4%;
+  line-gap-override: 0%;
+  src: local('Roboto');
+}
+
 *,
 *::before,
 *::after {

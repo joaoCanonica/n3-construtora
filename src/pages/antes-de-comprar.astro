@@ -1,0 +1,84 @@
+---
+import { getEntry } from 'astro:content';
+import Botao from '../components/Botao.astro';
+import Registro from '../components/empreendimento/Registro.astro';
+import Fontes from '../components/Fontes.astro';
+import Pergunta from '../components/Pergunta.astro';
+import { publico } from '../config/campo.ts';
+import { perguntas as p, registro, type Pergunta as Dados } from '../config/perguntas.ts';
+import Base from '../layouts/Base.astro';
+import { linkWhatsApp } from '../lib/contato.ts';
+
+const casablanca = await getEntry('empreendimentos', 'casablanca');
+if (!casablanca) throw new Error('Casablanca não está em src/config/empreendimentos.ts');
+
+const grupos: { titulo: string; hora: 'dia' | 'manha'; itens: Dados[] }[] = [
+  { titulo: 'No papel', hora: 'dia', itens: [p.afetacao, p.vaga] },
+  { titulo: 'No dia a dia', hora: 'manha', itens: [p.temporada, p.instalado, p.conserto] },
+];
+---
+
+<Base
+  titulo="O que perguntar antes de comprar"
+  descricao="Registro de incorporação, patrimônio de afetação, matrícula da vaga, aluguel por temporada, memorial e garantia: o que perguntar antes de comprar um loft na planta."
+  hora="papel"
+>
+  <section class="secao" data-hora="papel">
+    <h1>Pergunte antes de comprar.</h1>
+    <p class="guia">Vale para o nosso prédio e para o de qualquer construtora. Peça tudo por escrito.</p>
+  </section>
+
+  {
+    grupos.map((g, i) => (
+      <section class="secao" data-hora={g.hora}>
+        <h2>{g.titulo}</h2>
+        <div class="lista">
+          {i === 0 && (
+            <Pergunta pergunta={registro.pergunta} aberta>
+              {registro.explica.map((t) => (
+                <p>{t}</p>
+              ))}
+              <div class="nosso">
+                <Registro dados={casablanca.data} />
+              </div>
+              <Fontes fontes={registro.fontes} />
+            </Pergunta>
+          )}
+          {g.itens.map((q) => (
+            <Pergunta pergunta={q.pergunta}>
+              {q.explica.map((t) => (
+                <p>{t}</p>
+              ))}
+              <p class="nosso">
+                <strong>No Casablanca:</strong> {publico(q.casablanca) ?? 'resposta a confirmar pela N3 antes da publicação.'}
+              </p>
+              <Fontes fontes={q.fontes} />
+            </Pergunta>
+          ))}
+        </div>
+      </section>
+    ))
+  }
+
+  <section class="secao" data-hora="noite">
+    <h2>Ficou alguma dúvida?</h2>
+    <p class="guia">Mande a pergunta. Este texto explica o básico e não substitui a leitura do contrato por um advogado.</p>
+    <p class="fim"><Botao href={linkWhatsApp()}>Perguntar no WhatsApp</Botao></p>
+  </section>
+</Base>
+
+<style>
+  .lista {
+    margin-top: var(--e4);
+  }
+
+  .nosso {
+    margin-top: var(--e2);
+    padding-top: var(--e2);
+    border-top: 1px solid var(--linha);
+  }
+
+  .fim {
+    margin-top: var(--e3);
+  }
+</style>
