@@ -40,6 +40,14 @@
     "ilustrativa": false
   },
   {
+    "arquivo": "public/video/obra-sapatas.mp4",
+    "origem": "Vídeo da N3 (V8), sem som e sem legenda",
+    "pessoaIdentificavel": false,
+    "autorizacao": false,
+    "alt": "Drone sobre a concretagem das sapatas do Casablanca",
+    "ilustrativa": false
+  },
+  {
     "arquivo": "src/assets/cartier/aerea.webp",
     "origem": "Imagem da N3 no Instagram (I42)",
     "pessoaIdentificavel": false,
@@ -168,11 +176,19 @@
     "ilustrativa": false
   },
   {
-    "arquivo": "src/assets/parede/acabamento.webp",
-    "origem": "Vídeo da N3 no Instagram (V14), quadro cortado acima da legenda",
+    "arquivo": "src/assets/obra/predio.webp",
+    "origem": "Primeiro quadro do vídeo da N3 no Instagram (V7), sem texto, com ajuste de brilho da WAXLO",
     "pessoaIdentificavel": false,
     "autorizacao": false,
-    "alt": "Parede já revestida no Casablanca, com a caixa da tomada aberta",
+    "alt": "Vista aérea do Residencial Casablanca de pé, com a fachada clara, as faixas de madeira e o bairro em volta",
+    "ilustrativa": false
+  },
+  {
+    "arquivo": "src/assets/obra/sapatas.webp",
+    "origem": "Vídeo da N3 (V8), sem legenda. Mesmo terreno das lajes, conferido pelos vizinhos",
+    "pessoaIdentificavel": false,
+    "autorizacao": false,
+    "alt": "Terreno do Casablanca com as formas das sapatas e o caminhão da bomba de concreto na rua",
     "ilustrativa": false
   },
   {

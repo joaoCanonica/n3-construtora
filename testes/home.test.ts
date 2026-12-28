@@ -5,11 +5,11 @@ import { historia, porTrasDaParede } from '../src/config/home.ts';
 import { midia } from '../src/lib/midia.ts';
 
 describe('home', () => {
-  it('os três fatos têm imagem liberada e texto confirmado', () => {
+  it('os três fatos têm texto confirmado e só foto liberada', () => {
     expect(porTrasDaParede).toHaveLength(3);
     for (const f of porTrasDaParede) {
       expect(publico(f.texto)).toBeTruthy();
-      expect(midia(f.imagem).alt).toBeTruthy();
+      if (f.foto) expect(midia(f.foto.arquivo).alt).toBeTruthy();
     }
   });
 

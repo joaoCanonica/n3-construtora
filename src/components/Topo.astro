@@ -178,8 +178,9 @@ const atual = (href: string) => (Astro.url.pathname.replace(/\/$/, '') === href 
       const linha = topo.offsetHeight + 1;
       const secao = secoes.findLast((s) => s.getBoundingClientRect().top <= linha) ?? secoes[0];
       const hora = secao?.dataset['hora'];
-      // Sobre a abertura ele fica sem fundo e não some: o céu passa por trás.
-      topo.classList.toggle('solto', secao?.classList.contains('vivo') ?? false);
+      // Com a abertura presa na tela ele fica sem fundo e não some. Quando ela sobe, volta ao normal: o título passaria por cima do logo.
+      const presa = secao?.classList.contains('vivo') && secao.getBoundingClientRect().bottom >= innerHeight - 1;
+      topo.classList.toggle('solto', presa ?? false);
       if (!secao || !hora || topo.dataset['hora'] === hora) return;
       topo.dataset['hora'] = hora;
       if (cor) cor.content = getComputedStyle(secao).backgroundColor;

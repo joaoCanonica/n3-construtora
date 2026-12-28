@@ -1,15 +1,24 @@
 ---
 import { publico } from '../../config/campo.ts';
+import { empresa } from '../../config/empresa.ts';
 import { historia } from '../../config/home.ts';
+import { dataPorExtenso } from '../../lib/formato.ts';
 import { paginaPronta } from '../../lib/navegacao.ts';
 import Botao from '../Botao.astro';
+import Foto from '../Foto.astro';
 
 const visiveis = historia.filter((h) => publico(h.texto));
+const google = publico(empresa.notaGoogle);
+const maps = publico(empresa.googleMaps);
 ---
 
 <section class="secao" id="historia" data-hora="manha">
+  <h2>Em 2010, o dono era o auxiliar da própria obra.</h2>
   <div class="grade">
-    <h2>Em 2010, o dono era o auxiliar da própria obra.</h2>
+    <div class="foto">
+      <Foto arquivo="src/assets/obra/por-do-sol.webp" sizes="(max-width: 820px) 100vw, 40vw" larguras={[390, 540]} />
+      <p class="legenda">A última laje do Casablanca, no fim do dia</p>
+    </div>
     <div>
       <ol>
         {
@@ -22,6 +31,20 @@ const visiveis = historia.filter((h) => publico(h.texto));
         }
       </ol>
       {paginaPronta('/a-n3') && <Botao href="/a-n3" variante="texto">Ler a história da N3</Botao>}
+      {
+        google && (
+          <div class="nota" id="avaliacoes">
+            <span class="numero">{google.nota.toLocaleString('pt-BR', { minimumFractionDigits: 1 })}</span>
+            <div>
+              <h3>é a nota no Google, com {google.avaliacoes} avaliações.</h3>
+              <p>
+                Lida em {dataPorExtenso(google.lidaEm)}.{' '}
+                {maps && <a href={maps}>Ler o que os clientes escreveram</a>}
+              </p>
+            </div>
+          </div>
+        )
+      }
     </div>
   </div>
 </section>
@@ -29,9 +52,26 @@ const visiveis = historia.filter((h) => publico(h.texto));
 <style>
   .grade {
     display: grid;
-    grid-template-columns: 1.1fr 0.9fr;
-    align-items: end;
-    gap: clamp(36px, 7vw, 120px);
+    grid-template-columns: minmax(0, 40vw) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(36px, 6vw, 110px);
+    margin-top: var(--e5);
+  }
+
+  .foto {
+    margin-left: calc(var(--margem) * -1);
+  }
+
+  .foto :global(img) {
+    width: 100%;
+    max-height: 46rem;
+    object-fit: cover;
+  }
+
+  .legenda {
+    margin: var(--e1) 0 0 var(--margem);
+    color: var(--secundario);
+    font-size: var(--t-nota);
   }
 
   ol {
@@ -48,13 +88,42 @@ const visiveis = historia.filter((h) => publico(h.texto));
     border-top: 1px solid var(--linha);
   }
 
-  .numero {
+  li .numero {
     font-size: 1.75rem;
+  }
+
+  .nota {
+    display: flex;
+    align-items: center;
+    gap: var(--e3);
+    margin-top: var(--e4);
+  }
+
+  .nota > .numero {
+    font-size: var(--t-numero);
+  }
+
+  .nota p {
+    margin-top: 0.35rem;
+  }
+
+  .nota a {
+    display: inline-block;
+    padding: 4px 0;
+    font-weight: 600;
   }
 
   @media (max-width: 820px) {
     .grade {
       grid-template-columns: 1fr;
+    }
+
+    .foto {
+      margin-right: calc(var(--margem) * -1);
+    }
+
+    .foto :global(img) {
+      aspect-ratio: 1;
     }
   }
 </style>

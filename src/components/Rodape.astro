@@ -7,7 +7,8 @@ import { itensDoRodape, type ItemNav } from '../lib/navegacao.ts';
 import Marca from './Marca.astro';
 
 interface Props {
-  itens?: ItemNav[];
+  /** Uma lista por coluna. */
+  itens?: ItemNav[][];
 }
 const { itens = itensDoRodape } = Astro.props;
 
@@ -22,23 +23,27 @@ const registros = (await getCollection('empreendimentos')).flatMap(({ data }) =>
 ---
 
 <footer data-hora="noite">
-  <div class="marca"><Marca /></div>
   <div class="colunas">
+    <div class="marca"><Marca /></div>
     <address>
       <a href={linkWhatsApp()}>WhatsApp {publico(empresa.whatsapp)?.exibicao}</a>
       {email && <a href={`mailto:${email}`}>{email}</a>}
       {instagram && <a href={instagram}>Instagram</a>}
       <span>{publico(empresa.horario)}</span>
     </address>
-    {
-      itens.length > 0 && (
-        <nav aria-label="Rodapé">
-          {itens.map((i) => (
-            <a href={i.href}>{i.rotulo}</a>
-          ))}
-        </nav>
-      )
-    }
+    <nav aria-label="Rodapé">
+      {
+        itens.map((lista) => (
+          <ul>
+            {lista.map((i) => (
+              <li>
+                <a href={i.href}>{i.rotulo}</a>
+              </li>
+            ))}
+          </ul>
+        ))
+      }
+    </nav>
   </div>
   <div class="legal">
     <p>
@@ -52,36 +57,60 @@ const registros = (await getCollection('empreendimentos')).flatMap(({ data }) =>
 
 <style>
   footer {
-    padding: var(--e5) var(--margem) var(--e4);
-  }
-
-  .marca {
-    height: clamp(56px, 7vw, 88px);
-    color: var(--destaque);
+    padding: var(--e4) var(--margem);
   }
 
   .colunas {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--e3) clamp(40px, 10vw, 160px);
-    margin: var(--e4) 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) auto auto;
+    align-items: start;
+    gap: var(--e4) clamp(40px, 8vw, 150px);
+    padding: var(--e4) 0;
+    border-top: 1px solid var(--linha);
   }
 
-  address,
-  nav {
+  .marca {
+    height: clamp(52px, 5vw, 76px);
+    color: var(--destaque);
+  }
+
+  address {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     font-style: normal;
   }
 
+  nav {
+    display: flex;
+    gap: clamp(32px, 5vw, 90px);
+  }
+
+  ul {
+    padding: 0;
+    list-style: none;
+  }
+
   a,
-  span {
-    padding: 10px 0;
+  address span {
+    display: inline-block;
+    padding: 7px 0;
     overflow-wrap: anywhere;
   }
 
+  nav a {
+    text-decoration: none;
+  }
+
+  nav a:hover {
+    text-decoration: underline;
+  }
+
   .legal {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--e1) var(--e4);
     padding-top: var(--e3);
     border-top: 1px solid var(--linha);
     color: var(--secundario);
@@ -89,10 +118,32 @@ const registros = (await getCollection('empreendimentos')).flatMap(({ data }) =>
   }
 
   .legal p {
-    max-width: 52rem;
+    max-width: 62rem;
   }
 
-  .legal p + p {
-    margin-top: var(--e1);
+  @media (max-width: 1120px) {
+    .colunas {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .marca {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 820px) {
+    .colunas {
+      grid-template-columns: 1fr;
+    }
+
+    nav {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    a,
+    address span {
+      padding: 10px 0;
+    }
   }
 </style>

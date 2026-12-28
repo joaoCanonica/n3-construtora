@@ -1,0 +1,74 @@
+---
+// Fecha a home com o prédio de verdade. Encosta no rodapé, que é da mesma cor.
+import { publico } from '../../config/campo.ts';
+import { empresa } from '../../config/empresa.ts';
+import { linkWhatsApp } from '../../lib/contato.ts';
+import Botao from '../Botao.astro';
+import Foto from '../Foto.astro';
+
+interface Props {
+  nome: string;
+  bairro: string | null;
+}
+const { nome, bairro } = Astro.props;
+const horario = publico(empresa.horario);
+---
+
+<section id="visita" data-hora="noite">
+  <div class="foto">
+    <Foto arquivo="src/assets/obra/predio.webp" sizes="(max-width: 820px) 100vw, 42vw" larguras={[390, 540]} />
+  </div>
+  <div class="texto">
+    <h2>O prédio já está de pé. Venha ver.</h2>
+    <p class="guia">
+      Este é o {nome.replace('Residencial ', '')} de verdade{bairro && `, no bairro ${bairro}`}. A obra está em acabamento. Chame no WhatsApp e combine a visita com a N3.
+    </p>
+    <Botao href={linkWhatsApp({ tipo: 'empreendimento', nome })}>Combinar a visita</Botao>
+    {horario && <p class="horario">Atendimento de {horario.charAt(0).toLowerCase() + horario.slice(1)}.</p>}
+  </div>
+</section>
+
+<style>
+  section {
+    display: grid;
+    grid-template-columns: 42vw minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(36px, 7vw, 130px);
+    padding-right: var(--margem);
+  }
+
+  .foto :global(img) {
+    width: 100%;
+    max-height: 54rem;
+    object-fit: cover;
+    object-position: 50% 60%;
+  }
+
+  .texto {
+    padding: var(--e5) 0;
+  }
+
+  .texto :global(.botao) {
+    margin-top: var(--e4);
+  }
+
+  .horario {
+    margin-top: var(--e2);
+    color: var(--secundario);
+  }
+
+  @media (max-width: 820px) {
+    section {
+      display: block;
+      padding: 0;
+    }
+
+    .foto :global(img) {
+      aspect-ratio: 1;
+    }
+
+    .texto {
+      padding: var(--e4) var(--margem) var(--e5);
+    }
+  }
+</style>

@@ -76,7 +76,6 @@ const falar = linkWhatsApp({ tipo: 'empreendimento', nome: empreendimento });
       <div class="quadro">
         <img src={fachada.src} srcset={fachada.srcSet.attribute} sizes="max(100vw, 160svh)" alt={altFachada} width="2200" height="1375" loading="lazy" decoding="async" />
       </div>
-      <div class="lume" aria-hidden="true"></div>
     </div>
     <div class="fim" data-hora="noite">
       <h2>{unidades ? `São ${unidades} lofts. Qual é o seu?` : 'Qual é o seu?'}</h2>
@@ -106,8 +105,7 @@ const falar = linkWhatsApp({ tipo: 'empreendimento', nome: empreendimento });
   }
 
   .nevoa,
-  .relogio,
-  .lume {
+  .relogio {
     display: none;
   }
 
@@ -164,7 +162,7 @@ const falar = linkWhatsApp({ tipo: 'empreendimento', nome: empreendimento });
   /* ---- Cena presa na tela ---- */
   .vivo {
     --ceu: var(--fundo);
-    height: 1050vh;
+    height: 960vh;
     margin-top: calc(var(--altura-topo) * -1);
     background: none;
   }
@@ -349,27 +347,9 @@ const falar = linkWhatsApp({ tipo: 'empreendimento', nome: empreendimento });
 
   .vivo.saindo .relogio,
   .vivo.saindo .horas,
-  .vivo.saindo .nota,
-  .vivo.saindo .nevoa {
+  .vivo.saindo .nota {
     opacity: 0;
     visibility: hidden;
-  }
-
-  /* Na saída a câmera passa por paredes claras: o topo escurece para o logo continuar legível. */
-  .vivo .cena::after {
-    position: absolute;
-    z-index: 2;
-    inset: 0 0 auto;
-    height: calc(var(--altura-topo) * 2.2);
-    background: linear-gradient(var(--noite) 15%, transparent);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.35s;
-    content: '';
-  }
-
-  .vivo.saindo .cena::after {
-    opacity: 0.85;
   }
 
   .vivo .fachada {
@@ -404,19 +384,6 @@ const falar = linkWhatsApp({ tipo: 'empreendimento', nome: empreendimento });
     inset: 0;
     background: linear-gradient(var(--noite) 1%, transparent 24%);
     content: '';
-  }
-
-  /* A luz do quarto, enquanto a janela ainda é maior que a tela. */
-  .vivo .lume {
-    position: absolute;
-    inset: 0;
-    display: block;
-    background: radial-gradient(
-      circle at 50% 60%,
-      color-mix(in srgb, var(--ouro) 45%, var(--papel)),
-      color-mix(in srgb, var(--ouro) 80%, var(--tarde)) 60%,
-      var(--ouro-texto) 115%
-    );
   }
 
   .vivo .fim {

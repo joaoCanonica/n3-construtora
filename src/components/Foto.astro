@@ -30,7 +30,7 @@ const widths = [...larguras.filter((l) => l < imagem.width), imagem.width];
     widths={widths}
     sizes={sizes}
     loading={prioridade ? 'eager' : 'lazy'}
-    {...(prioridade && { quality: 68 })}
+    quality={prioridade ? 68 : 60}
     fetchpriority={prioridade ? 'high' : 'auto'}
   />
   {ilustrativa && <AvisoIlustrativo />}

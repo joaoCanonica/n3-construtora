@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { JANELA_QUARTO, CAMPO, vistaEm } from '../src/components/Cabe/camera.ts';
-import { fracaoDaJanela, JANELA, quadroEm } from '../src/components/Cabe/fachada.ts';
+import { vistaEm } from '../src/components/Cabe/camera.ts';
+import { JANELA, quadroEm } from '../src/components/Cabe/fachada.ts';
 import { ceuEm, horaEm, PARADAS, paradaEm, periodo, relogio, SAIDA } from '../src/components/Cabe/horas.ts';
 import { passos } from '../src/config/cabe.ts';
 
@@ -40,17 +40,16 @@ describe('abertura', () => {
     }
   });
 
-  it('na troca, a janela do 3D e a da fachada têm o mesmo tamanho e lugar', () => {
+  it('a fachada entra com a janela do quarto no centro e termina cobrindo a tela de lado a lado', () => {
     for (const [w, h] of TELAS) {
-      const p = SAIDA.troca + 0.01;
-      const { posicao } = vistaEm(p, w, h);
-      const dist = JANELA_QUARTO.z - posicao[2];
-      const no3d = JANELA_QUARTO.altura / (2 * dist * Math.tan((CAMPO / 2) * (Math.PI / 180)));
-      expect(no3d).toBeCloseTo(fracaoDaJanela(p, w, h), 5);
-      const q = quadroEm(p, w, h);
+      const q = quadroEm(SAIDA.troca, w, h);
       const escala = (q.largura / 1440) * q.zoom;
-      expect((JANELA.h * escala) / h).toBeCloseTo(no3d, 5);
       expect(q.x + (JANELA.x + JANELA.w / 2) * escala).toBeCloseTo(w / 2, 3);
+      expect(q.y + (JANELA.y + JANELA.h / 2) * escala).toBeCloseTo(h / 2, 3);
+      const fim = quadroEm(SAIDA.fim, w, h);
+      expect(fim.zoom).toBeCloseTo(1, 5);
+      expect(fim.x).toBeLessThanOrEqual(0.5);
+      expect(fim.x + fim.largura).toBeGreaterThanOrEqual(w - 0.5);
     }
   });
 });

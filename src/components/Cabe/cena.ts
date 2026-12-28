@@ -16,7 +16,7 @@ import { criarLuz, pendurarLampadas } from './luz.ts';
 import { criarMateriais, uGrupos } from './materiais.ts';
 import { Montagem } from './montagem.ts';
 import { mobiliarBanheiro, mobiliarCozinha, mobiliarQuarto, mobiliarSala } from './moveis.ts';
-import { criarPiso, criarPortas, erguerParedes, fecharQuarto, geometriaDoChao, geometriaDoPiso } from './planta.ts';
+import { criarPiso, criarPortas, erguerParedes, geometriaDoChao, geometriaDoPiso } from './planta.ts';
 
 export type Cena = {
   desenhar(p: number, hora: number, w: number, h: number): void;
@@ -114,7 +114,6 @@ export async function montarCena(tela: HTMLElement, aoPerder: () => void): Promi
   mobiliarCozinha(o);
   await respiro();
   const { notebook } = mobiliarSala(o);
-  fecharQuarto(o);
   await respiro();
   const loft = o.fechar(m);
   const portas = criarPortas(m);

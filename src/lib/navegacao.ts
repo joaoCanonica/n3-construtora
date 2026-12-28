@@ -27,4 +27,4 @@ export const paginaPronta = (href: string): boolean =>
 
 /** Só entra no menu a página que já existe. Criou o arquivo, o link aparece. */
 export const itensProntos = itens.filter(({ href }) => paginaPronta(href));
-export const itensDoRodape = [...itensProntos, ...doRodape.filter(({ href }) => paginaPronta(href))];
+export const itensDoRodape = [itensProntos, doRodape.filter(({ href }) => paginaPronta(href))];

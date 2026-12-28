@@ -17,14 +17,14 @@ export const PARADAS: readonly Parada[] = [
   { p: 0.72, hora: 23 + 10 / 60, de: 0.665, ate: 0.765 },
 ];
 
-/** A saída: a câmera atravessa a janela, a fachada entra e se afasta. */
+/** A saída: o quarto se dissolve na janela dele, vista da rua, e a fachada se afasta. */
 export const SAIDA = {
   inicio: 0.77,
-  /** Já de frente para a sala, com a janela maior que a tela. A fachada começa a entrar aqui. */
-  troca: 0.83,
+  /** A fachada começa a entrar por cima do 3D. */
+  troca: 0.775,
   /** O 3D já está coberto e para de desenhar. */
-  coberto: 0.852,
-  fim: 0.93,
+  coberto: 0.815,
+  fim: 0.915,
 } as const;
 
 /** A hora anda entre uma parada e outra e descansa enquanto o texto está na tela. */

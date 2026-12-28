@@ -1,12 +1,9 @@
-import { ehEstreita, fracaoDaJanela } from './fachada.ts';
-import { mistura, SAIDA, suave, trecho } from './horas.ts';
+import { ehEstreita } from './fachada.ts';
+import { mistura, suave, trecho } from './horas.ts';
 
 export const CAMPO = 26;
 const TAN = Math.tan((CAMPO / 2) * (Math.PI / 180));
 const RAD = Math.PI / 180;
-
-/** Janela do quarto, em metros, na escala da planta. */
-export const JANELA_QUARTO = { x: 0.211, y: 1.575, z: -3.79, altura: 1.25 } as const;
 
 export type Vista = {
   posicao: [number, number, number];
@@ -28,10 +25,7 @@ const CHAVES: readonly (readonly number[])[] = [
   [0.585, 1.1, 0.6, 1.8, 10.6, -26, 40, 1],
   [0.645, 1.1, 0.6, 1.8, 10.0, -19, 39, 1],
   [0.72, 0.75, 0.4, -2.2, 10.4, 34, 46, 1],
-  [0.768, 0.65, 0.6, -2.3, 7.4, 62, 40, 0.75],
-  [0.788, 0.5, 1.25, -2.2, 2.7, 128, 28, 0.15],
-  [0.802, 0.5, 1.56, -2.1, 1.25, 176, 3, 0],
-  [0.812, 0.5, JANELA_QUARTO.y, -2.1, 1.75, 180, 0, 0],
+  [0.815, 0.75, 0.4, -2.3, 9.0, 40, 42, 1],
 ];
 
 /** Interpolação cúbica monotônica: passa pelas chaves sem parar nem passar do ponto. */
@@ -61,9 +55,6 @@ function curva(p: number, coluna: number): number {
   );
 }
 
-/** Distância em que a janela ocupa a fração pedida da altura da tela. */
-const distanciaDaJanela = (fracao: number): number => JANELA_QUARTO.altura / (2 * TAN * fracao);
-
 export const desvioPadrao = (w: number): [number, number] => (ehEstreita(w) ? [0, 0.19] : [-0.21, -0.015]);
 
 /**
@@ -71,17 +62,6 @@ export const desvioPadrao = (w: number): [number, number] => (ehEstreita(w) ? [0
  * entrada: 0 = vista de cima, em cima da planta publicada; 1 = posição normal.
  */
 export function vistaEm(p: number, w: number, h: number, entrada = 1, distPlanta = 20): Vista {
-  const ultima = CHAVES.at(-1)!;
-  if (p >= ultima[0]!) {
-    // De costas para a rua, saindo pela janela e recuando em linha reta.
-    const z0 = ultima[3]! - ultima[4]!;
-    const zTroca = JANELA_QUARTO.z - distanciaDaJanela(fracaoDaJanela(SAIDA.troca, w, h));
-    const t = trecho(p, ultima[0]!, SAIDA.troca);
-    const z = p < SAIDA.troca ? mistura(z0, zTroca, t) : JANELA_QUARTO.z - distanciaDaJanela(fracaoDaJanela(p, w, h));
-    const x = mistura(ultima[1]!, JANELA_QUARTO.x, suave(trecho(t, 0.35, 1)));
-    return { posicao: [x, JANELA_QUARTO.y, z], alvo: [x, JANELA_QUARTO.y, z + 1], desvio: [0, 0] };
-  }
-
   const formato = w / h;
   const longe = ehEstreita(w)
     ? mistura(1.62, 1.3, trecho(formato, 0.45, 0.75)) * mistura(1.26, 0.92, trecho(p, 0.07, 0.14))

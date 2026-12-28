@@ -1,0 +1,66 @@
+---
+import { linkWhatsApp } from '../../lib/contato.ts';
+import { paginaPronta } from '../../lib/navegacao.ts';
+import Botao from '../Botao.astro';
+import Foto from '../Foto.astro';
+---
+
+<section class="secao" id="corretor" data-hora="ouro">
+  <div class="texto">
+    <h2>Corretor, seu material fica aqui.</h2>
+    <p class="guia">Planta, imagens e a situação da obra num lugar só, para você mandar ao cliente na hora.</p>
+    {
+      paginaPronta('/corretores') ? (
+        <Botao href="/corretores">Ver o material</Botao>
+      ) : (
+        <Botao href={linkWhatsApp({ tipo: 'corretor' })}>Pedir acesso</Botao>
+      )
+    }
+  </div>
+  <div class="predio">
+    <Foto arquivo="src/assets/casablanca/perspectiva.webp" sizes="(max-width: 820px) 58vw, 27vw" />
+  </div>
+  <div class="planta">
+    <Foto arquivo="src/assets/plantas/planta-humanizada-a.webp" sizes="(max-width: 820px) 34vw, 17vw" />
+  </div>
+</section>
+
+<style>
+  section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 27vw 17vw;
+    align-items: end;
+    gap: clamp(20px, 3vw, 56px);
+    padding-block: var(--e5) 0;
+  }
+
+  .texto {
+    align-self: center;
+    padding-bottom: var(--e5);
+  }
+
+  .texto :global(.botao) {
+    margin-top: var(--e4);
+  }
+
+  .predio :global(img),
+  .planta :global(img) {
+    width: 100%;
+  }
+
+  .predio,
+  .planta {
+    padding-bottom: var(--e3);
+  }
+
+  @media (max-width: 820px) {
+    section {
+      grid-template-columns: 1.7fr 1fr;
+    }
+
+    .texto {
+      grid-column: 1 / -1;
+      padding-bottom: 0;
+    }
+  }
+</style>

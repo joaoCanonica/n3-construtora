@@ -107,3 +107,10 @@
 
 - Fabrício aparece em vários vídeos e é o dono: usar com o ok dele. Operários e clientes só com autorização. Nos clipes escolhidos ninguém é reconhecível.
 - V6, V11, V13 e V15 têm legenda queimada na parte de baixo; por isso o corte.
+
+## Quadros tirados dos vídeos para a home (dezembro de 2026)
+
+| Arquivo no site | Vídeo | O que é |
+|---|---|---|
+| `src/assets/obra/predio.webp` | V7, primeiro quadro | Casablanca real visto do alto, antes de entrar o texto do vídeo. Brilho ajustado |
+| `src/assets/obra/sapatas.webp` e `public/video/obra-sapatas.mp4` | V8, de 26,6 s a 30,2 s | Concretagem das sapatas. Mesmo terreno das lajes, conferido pelos vizinhos |
