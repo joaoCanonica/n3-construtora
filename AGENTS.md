@@ -33,8 +33,8 @@ REFERÊNCIA VIVA: prototipo/n3-prototipo.html (abrir) e prototipo/fonte.html (le
 
 COMANDOS
 pnpm dev            servidor local, com a faixa de pendências
-pnpm build          produção: falha se houver pendência bloqueante
-pnpm build:previa   mesma saída, com noindex, para mostrar à N3 e medir desempenho. Não funciona em produção na Vercel
+pnpm build          produção: falha se houver pendência bloqueante. No endereço da Vercel, sem domínio próprio, sai com noindex
+pnpm build:previa   mesma saída, com noindex, para mostrar à N3 e medir desempenho.
 pnpm check          tipos, testes e manifesto de mídia
 pnpm qa             navegador contra o build: telas, axe, teclado, 3D e palavras proibidas. Ver docs/QA.md
 pnpm midia          atualiza media.manifest.json depois de pôr ou tirar arquivo

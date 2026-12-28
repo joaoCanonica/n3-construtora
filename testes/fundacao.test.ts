@@ -90,11 +90,17 @@ describe('mídia', () => {
 });
 
 describe('ambiente', () => {
-  it('produção na Vercel nunca vira prévia', () => {
+  it('fora da produção, a prévia é pedida', () => {
     expect(ehPrevia({})).toBe(false);
     expect(ehPrevia({ N3_PREVIA: '1' })).toBe(true);
     expect(ehPrevia({ VERCEL_ENV: 'preview' })).toBe(true);
-    expect(ehPrevia({ VERCEL_ENV: 'production', N3_PREVIA: '1' })).toBe(false);
+  });
+
+  it('produção é provisória só com resposta faltando e sem domínio próprio', () => {
+    const env = { VERCEL_ENV: 'production', N3_PREVIA: '1' };
+    expect(ehPrevia(env, { dominio: null, bloqueado: true })).toBe(true);
+    expect(ehPrevia(env, { dominio: 'https://n3.test', bloqueado: true })).toBe(false);
+    expect(ehPrevia(env, { dominio: null, bloqueado: false })).toBe(false);
   });
 });
 
