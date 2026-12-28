@@ -66,6 +66,7 @@ describe('pendências', () => {
       'perguntas.vaga.casablanca',
       'perguntas.temporada.casablanca',
       'perguntas.conserto.casablanca',
+      'privacidade.guarda',
       'casablanca.registroIncorporacao',
       'casablanca.cartorio',
       'cartier.situacao',

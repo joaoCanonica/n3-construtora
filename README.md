@@ -21,6 +21,15 @@ Em `src/config`, troque `bloqueante(null, ...)` ou `aviso(...)` por `confirmado(
 
 Copie o arquivo para `src/assets` ou `public/video` e rode `pnpm midia`. Ele entra travado em `media.manifest.json` até ter origem, texto alternativo e, se alguém for reconhecível, autorização.
 
+## Cadastro do corretor
+
+O formulário de `/corretores` é a única parte que roda no servidor. Ele manda um e-mail à N3 e abre o WhatsApp com a mensagem pronta.
+
+1. Crie a conta na Resend **com o e-mail comercial da N3**. Sem domínio próprio, a Resend só entrega para o e-mail dono da conta.
+2. Ponha `RESEND_API_KEY` na Vercel, só em Production. Sem ela, o cadastro segue só pelo WhatsApp.
+3. Com o domínio verificado na Resend, preencha `EMAIL_REMETENTE`.
+4. No Firewall da Vercel, crie um limite de envios para `POST /corretores/enviar`. O código já limita a cinco por acesso a cada dez minutos, mas cada instância conta sozinha.
+
 ## O que não é do site
 
 `docs/`, `prototipo/`, `assets/`, `videos/` e `n3-repo-kit/` são material de trabalho e não vão para o deploy.

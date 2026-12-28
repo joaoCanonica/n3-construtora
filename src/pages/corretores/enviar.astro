@@ -1,0 +1,68 @@
+---
+// Única rota que roda no servidor. Recebe o cadastro, manda o e-mail e abre o WhatsApp com a mensagem pronta.
+import { getSecret } from 'astro:env/server';
+import Botao from '../../components/Botao.astro';
+import Cadastro from '../../components/corretor/Cadastro.astro';
+import { publico } from '../../config/campo.ts';
+import { empresa } from '../../config/empresa.ts';
+import Base from '../../layouts/Base.astro';
+import { ARMADILHA, lerCadastro, resumoDoCadastro } from '../../lib/cadastro.ts';
+import { linkWhatsApp } from '../../lib/contato.ts';
+import { enviarCadastro } from '../../lib/email.ts';
+import { envioLiberado } from '../../lib/envios.ts';
+
+export const prerender = false;
+
+if (Astro.request.method !== 'POST') return Astro.redirect('/corretores#cadastro', 303);
+const dados = await Astro.request.formData().catch(() => null);
+if (!dados) return Astro.redirect('/corretores#cadastro', 303);
+
+const { valores, erros, cadastro } = lerCadastro(dados);
+// Robô não recebe pista. Se for gente com preenchimento automático, o botão do WhatsApp resolve.
+const suspeito = dados.get(ARMADILHA) !== '';
+const barrado = !suspeito && cadastro !== null && !envioLiberado(Astro.clientAddress);
+
+if (cadastro && !suspeito && !barrado) {
+  const para = publico(empresa.email);
+  if (para) {
+    await enviarCadastro(cadastro, { chave: getSecret('RESEND_API_KEY'), remetente: getSecret('EMAIL_REMETENTE'), para });
+  }
+  return Astro.redirect(linkWhatsApp({ tipo: 'cadastro', resumo: resumoDoCadastro(cadastro) }), 303);
+}
+
+Astro.response.headers.set('cache-control', 'no-store');
+if (barrado) Astro.response.status = 429;
+else if (!suspeito) Astro.response.status = 422;
+const pelaConversa = suspeito || barrado;
+---
+
+<Base titulo="Cadastro de corretor" descricao="Cadastro de corretor na N3 Construtora." hora="dia" semIndice>
+  <section class="secao" data-hora="dia">
+    {
+      pelaConversa ? (
+        <>
+          <h1>Termine pelo WhatsApp.</h1>
+          <p class="guia">
+            {barrado ? 'Já chegaram vários cadastros deste acesso. Espere dez minutos ou fale' : 'Para concluir o cadastro, fale'} direto com o comercial.
+          </p>
+          <p class="fim">
+            <Botao href={linkWhatsApp({ tipo: 'corretor' })}>Abrir o WhatsApp</Botao>
+          </p>
+        </>
+      ) : (
+        <>
+          <h1>Quase lá.</h1>
+          <div class="fim">
+            <Cadastro valores={valores} erros={erros} />
+          </div>
+        </>
+      )
+    }
+  </section>
+</Base>
+
+<style>
+  .fim {
+    margin-top: var(--e4);
+  }
+</style>

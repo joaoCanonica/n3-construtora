@@ -12,6 +12,8 @@ const itens: ItemNav[] = [
 const doRodape: ItemNav[] = [
   { rotulo: 'A N3', href: '/a-n3' },
   { rotulo: 'Tijucas', href: '/tijucas' },
+  { rotulo: 'Contato', href: '/contato' },
+  { rotulo: 'Privacidade', href: '/privacidade' },
 ];
 
 const paginas = Object.keys(import.meta.glob('/src/pages/**/*.astro'));

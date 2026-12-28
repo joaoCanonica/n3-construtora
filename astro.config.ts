@@ -1,3 +1,5 @@
+import node from '@astrojs/node';
+import vercel from '@astrojs/vercel';
 import { defineConfig, fontProviders } from 'astro/config';
 import { publico } from './src/config/campo.ts';
 import { empresa } from './src/config/empresa.ts';
@@ -8,6 +10,8 @@ const dominio = publico(empresa.dominio);
 
 export default defineConfig({
   ...(dominio && { site: dominio }),
+  // Tudo é estático, menos o envio do cadastro do corretor. Fora da Vercel, o Node roda a mesma rota.
+  adapter: process.env['VERCEL'] ? vercel() : node({ mode: 'standalone' }),
   integrations: [trava(), sistema()],
   fonts: [
     {

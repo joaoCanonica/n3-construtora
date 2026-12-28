@@ -44,4 +44,6 @@ src/config/diario/       diário da obra: um arquivo .md por marco, na pasta do 
 src/config/dados.ts      reúne o que a trava do build confere. Config nova entra aqui
 src/lib/contato.ts       única função que gera link de WhatsApp
 src/lib/midia.ts         única porta para texto alternativo e aviso de imagem ilustrativa
+src/lib/indicacao.ts     link do corretor (?c=nome) e o "Indicado por" na mensagem
+src/pages/corretores/enviar.astro   única rota no servidor: cadastro do corretor. Chaves em .env.example
 docs/N3_PACOTE_PROMPTS_CODE.md   sequência do trabalho: uma sessão = um prompt = um commit

@@ -1,0 +1,164 @@
+---
+import { getEntry } from 'astro:content';
+import Botao from '../../components/Botao.astro';
+import Cadastro from '../../components/corretor/Cadastro.astro';
+import GeradorDeLink from '../../components/corretor/GeradorDeLink.astro';
+import Registro from '../../components/empreendimento/Registro.astro';
+import Foto from '../../components/Foto.astro';
+import { publico } from '../../config/campo.ts';
+import { kit, memorial } from '../../config/kit.ts';
+import Base from '../../layouts/Base.astro';
+import { linkWhatsApp } from '../../lib/contato.ts';
+import { marcosDe } from '../../lib/diario.ts';
+import { dataPorExtenso } from '../../lib/formato.ts';
+
+const casablanca = await getEntry('empreendimentos', 'casablanca');
+if (!casablanca) throw new Error('Casablanca não está em src/config/empreendimentos.ts');
+const d = casablanca.data;
+const previsao = publico(d.previsaoEntrega);
+const ultimo = (await marcosDe('casablanca')).filter((m) => !m.previsto).at(-1);
+const arquivoDoMemorial = publico(memorial);
+---
+
+<Base
+  titulo="Para corretores"
+  descricao="Material do Residencial Casablanca para corretores: planta, imagens com aviso, situação da obra e um link com o seu nome."
+  hora="ouro"
+>
+  <section class="secao" data-hora="ouro">
+    <h1>Corretor, seu material fica aqui.</h1>
+    <p class="guia">Baixe, mande ao cliente e use o link com o seu nome. Não precisa de senha.</p>
+  </section>
+
+  <section class="secao" data-hora="papel" id="kit">
+    <h2>O kit do Casablanca</h2>
+    <p class="guia">Toda imagem baixada já leva o aviso e o registro escritos nela. Não corte essa parte.</p>
+    <ul>
+      {
+        kit.map((i) => (
+          <li>
+            <div class="miniatura">
+              <Foto arquivo={i.arquivo} sizes="180px" larguras={[180, 360]} />
+            </div>
+            <h3>{i.titulo}</h3>
+            <a href={`/kit/${i.slug}.jpg`} download aria-label={`Baixar em JPG: ${i.titulo}`}>
+              Baixar em JPG
+            </a>
+          </li>
+        ))
+      }
+      <li>
+        <h3>Memorial descritivo</h3>
+        {
+          arquivoDoMemorial ? (
+            <a href={arquivoDoMemorial} download aria-label="Baixar o memorial: PDF do memorial descritivo">
+              Baixar o memorial
+            </a>
+          ) : (
+            <a href={linkWhatsApp({ tipo: 'corretor' })} aria-label="Pedir no WhatsApp: memorial descritivo">
+              Pedir no WhatsApp
+            </a>
+          )
+        }
+      </li>
+      <li>
+        <h3>Situação da obra</h3>
+        <p>
+          {ultimo && `${ultimo.titulo}, ${dataPorExtenso(ultimo.data)}. `}
+          {previsao && `Entrega prevista para ${dataPorExtenso(previsao)}.`}
+        </p>
+        <a href="/obra">Abrir o diário da obra</a>
+      </li>
+    </ul>
+    <div class="registro"><Registro dados={d} /></div>
+  </section>
+
+  <section class="secao" data-hora="manha" id="link">
+    <h2>Um link com o seu nome</h2>
+    <p class="guia">Quem abrir o Casablanca por ele e chamar a N3 no WhatsApp já chega com “Indicado por” e o seu nome na mensagem.</p>
+    <GeradorDeLink />
+  </section>
+
+  <section class="secao" data-hora="dia" id="cadastro">
+    <h2>Cadastre-se com a N3</h2>
+    <p class="guia">Para receber disponibilidade, preço e novidade da obra direto do comercial.</p>
+    <div class="formulario"><Cadastro /></div>
+    <p class="duvida"><Botao href={linkWhatsApp({ tipo: 'corretor' })} variante="texto">Prefiro falar direto no WhatsApp</Botao></p>
+  </section>
+</Base>
+
+<style>
+  ul {
+    max-width: 60rem;
+    margin-top: var(--e4);
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: 180px 1fr auto;
+    align-items: center;
+    gap: var(--e1) var(--e4);
+    padding: var(--e2) 0;
+    border-top: 1px solid var(--linha);
+  }
+
+  li > h3:first-child {
+    grid-column: 1 / 3;
+  }
+
+  li > h3:first-child + p {
+    grid-row: 2;
+    grid-column: 1 / 3;
+    color: var(--secundario);
+  }
+
+  li > a {
+    padding: 12px 0;
+    font-weight: 600;
+  }
+
+  .miniatura :global(img) {
+    width: 180px;
+    height: 120px;
+    object-fit: cover;
+  }
+
+  .registro,
+  .formulario {
+    margin-top: var(--e4);
+  }
+
+  .duvida {
+    margin-top: var(--e3);
+  }
+
+  @media (max-width: 820px) {
+    li {
+      grid-template-columns: 116px 1fr;
+      gap: 0 var(--e2);
+    }
+
+    li .miniatura {
+      grid-row: 1 / 3;
+    }
+
+    li > h3 {
+      align-self: end;
+    }
+
+    li > a {
+      align-self: start;
+    }
+
+    li > h3:first-child ~ a {
+      grid-column: 1 / 3;
+    }
+
+    .miniatura :global(img) {
+      width: 116px;
+      height: 92px;
+    }
+  }
+</style>

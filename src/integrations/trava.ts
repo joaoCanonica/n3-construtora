@@ -21,6 +21,9 @@ export default function trava(): AstroIntegration {
         const avisos = todas.filter((p) => p.s === 'aviso');
         const bloqueantes = todas.filter((p) => p.s === 'bloqueante');
         for (const p of avisos) logger.warn(`aviso: ${p.onde}. ${p.motivo}`);
+        if (process.env['VERCEL_ENV'] === 'production' && !process.env['RESEND_API_KEY']) {
+          logger.warn('RESEND_API_KEY não está na Vercel. O cadastro do corretor vai só pelo WhatsApp, sem e-mail');
+        }
         if (!bloqueantes.length) return;
 
         const lista = bloqueantes.map((p) => `  - ${p.onde}: ${p.motivo}`).join('\n');

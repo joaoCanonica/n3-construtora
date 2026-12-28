@@ -6,7 +6,8 @@ export type Contexto =
   | { tipo: 'empreendimento'; nome: string }
   | { tipo: 'unidade'; empreendimento: string; codigo: string }
   | { tipo: 'conta'; resumo: string }
-  | { tipo: 'corretor' };
+  | { tipo: 'corretor' }
+  | { tipo: 'cadastro'; resumo: string };
 
 export function mensagem(c: Contexto): string {
   switch (c.tipo) {
@@ -20,6 +21,8 @@ export function mensagem(c: Contexto): string {
       return `Olá! Fiz esta conta no site da N3:\n\n${c.resumo}\n\nQuero conversar sobre ela.`;
     case 'corretor':
       return 'Olá! Sou corretor(a) e quero o material dos empreendimentos da N3.';
+    case 'cadastro':
+      return `Olá! Sou corretor(a) e fiz meu cadastro no site da N3.\n\n${c.resumo}`;
   }
 }
 

@@ -1,0 +1,73 @@
+---
+import Botao from '../components/Botao.astro';
+import Mapa from '../components/contato/Mapa.astro';
+import { publico } from '../config/campo.ts';
+import { empresa } from '../config/empresa.ts';
+import Base from '../layouts/Base.astro';
+import { linkWhatsApp } from '../lib/contato.ts';
+
+const e = publico(empresa.endereco);
+const email = publico(empresa.email);
+const maps = publico(empresa.googleMaps);
+---
+
+<Base titulo="Contato" descricao="Fale com a N3 Construtora em Tijucas, Santa Catarina: WhatsApp do comercial, e-mail, endereço e horário.">
+  <section class="secao" data-hora="manha">
+    <h1>Fale com quem constrói.</h1>
+    <p class="guia">O WhatsApp cai direto no comercial.</p>
+    <p class="fim"><Botao href={linkWhatsApp()}>Chamar no WhatsApp</Botao></p>
+    <dl>
+      <div><dt>WhatsApp</dt><dd>{publico(empresa.whatsapp)?.exibicao}</dd></div>
+      {email && <div><dt>E-mail</dt><dd><a href={`mailto:${email}`}>{email}</a></dd></div>}
+      <div><dt>Horário</dt><dd>{publico(empresa.horario)}</dd></div>
+      {e && <div><dt>Endereço</dt><dd>{e.rua}, {e.numero}, {e.bairro}<br />{e.cidade}/{e.uf}, CEP {e.cep}</dd></div>}
+    </dl>
+  </section>
+  {
+    maps && (
+      <section class="secao" data-hora="papel">
+        <h2>Onde a N3 fica</h2>
+        <div class="fim">
+          <Mapa link={maps} />
+        </div>
+        <Botao href={maps} variante="texto">
+          Abrir no Google Maps
+        </Botao>
+      </section>
+    )
+  }
+</Base>
+
+<style>
+  .fim {
+    margin: var(--e3) 0;
+  }
+
+  dl {
+    max-width: 52rem;
+    margin-top: var(--e4);
+  }
+
+  dl div {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 4px var(--e3);
+    padding: var(--e2) 0;
+    border-top: 1px solid var(--linha);
+  }
+
+  dt {
+    color: var(--secundario);
+  }
+
+  dd {
+    overflow-wrap: anywhere;
+    font-weight: 600;
+  }
+
+  @media (max-width: 820px) {
+    dl div {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
