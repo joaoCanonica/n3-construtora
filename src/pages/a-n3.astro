@@ -29,10 +29,7 @@ const entregues = (await getCollection('empreendimentos'))
   .sort((a, b) => a.ordem - b.ordem);
 ---
 
-<Base
-  titulo="Quem é a N3"
-  descricao="A N3 é de Fabrício e Luciane e constrói desde 2010. Começou em Blumenau, com a reforma de uma casa, e hoje faz lofts e apartamentos de 1 quarto em Tijucas."
->
+<Base rota="/a-n3">
   <section class="secao" data-hora="manha">
     <h1>Construindo desde {publico(empresa.construindoDesde)}.</h1>
     <div class="abre">

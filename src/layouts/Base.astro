@@ -8,22 +8,35 @@ import { empresa } from '../config/empresa.ts';
 import { corDoTopo } from '../lib/cor.ts';
 import { ehPrevia } from '../lib/ambiente.ts';
 import type { Hora } from '../lib/formato.ts';
+import { daEmpresa, doSite, emJson, trilha, type No } from '../lib/dados-estruturados.ts';
 import type { ItemNav } from '../lib/navegacao.ts';
+import { cartaoDe, dePagina, type Rota } from '../lib/paginas.ts';
 
-interface Props {
-  titulo: string;
-  descricao: string;
+type Props = {
   /** Página pronta que ainda não deve aparecer no Google. */
   semIndice?: boolean;
-  /** Hora da primeira seção, para o topo nascer na cor certa. */
-  hora?: Hora;
   itens?: ItemNav[];
-}
+  /** Dados estruturados só desta página. */
+  nos?: No[];
+} & (
+  | { rota: Rota }
+  /** Página fora do Google, como o retorno do formulário. */
+  | { rota?: never; titulo: string; descricao: string; hora?: Hora }
+);
 
-const { titulo, descricao, semIndice = false, hora = 'manha', itens } = Astro.props;
+const props = Astro.props;
+const { itens, nos = [] } = props;
+const pagina = props.rota ? dePagina(props.rota) : { hora: 'manha' as const, ...props };
+const { titulo, descricao, hora } = pagina;
+const semIndice = props.semIndice || !props.rota || pagina.semIndice || ehPrevia();
 const tituloCompleto = titulo.includes(empresa.nome) ? titulo : `${titulo} | ${empresa.nome}`;
 const nav = itens ? { itens } : {};
-const canonica = Astro.site ? new URL(Astro.url.pathname, Astro.site) : null;
+// Sem barra no fim, igual aos links do site.
+const canonica = Astro.site && props.rota ? new URL(props.rota, Astro.site) : null;
+const imagem = Astro.site && props.rota ? new URL(cartaoDe(props.rota), Astro.site) : null;
+const estruturados = props.rota
+  ? [daEmpresa(Astro.site), props.rota === '/' && doSite(Astro.site), trilha(props.rota, Astro.site), ...nos].filter((n) => !!n)
+  : [];
 ---
 
 <!doctype html>
@@ -33,7 +46,7 @@ const canonica = Astro.site ? new URL(Astro.url.pathname, Astro.site) : null;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{tituloCompleto}</title>
     <meta name="description" content={descricao} />
-    {(semIndice || ehPrevia()) && <meta name="robots" content="noindex, nofollow" />}
+    {semIndice && <meta name="robots" content="noindex, nofollow" />}
     {canonica && <link rel="canonical" href={canonica} />}
     <meta name="theme-color" content={corDoTopo(hora)} />
     <Font cssVariable="--fonte-alegreya" preload />
@@ -44,6 +57,18 @@ const canonica = Astro.site ? new URL(Astro.url.pathname, Astro.site) : null;
     <meta property="og:title" content={tituloCompleto} />
     <meta property="og:description" content={descricao} />
     {canonica && <meta property="og:url" content={canonica} />}
+    {
+      imagem && 'cartao' in pagina && (
+        <>
+          <meta property="og:image" content={imagem} />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          <meta property="og:image:alt" content={`${pagina.cartao} Imagem ilustrativa da fachada.`} />
+          <meta name="twitter:card" content="summary_large_image" />
+        </>
+      )
+    }
+    {estruturados.length > 0 && <script is:inline type="application/ld+json" set:html={emJson(estruturados)} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <slot name="head" />
   </head>

@@ -1,27 +1,5 @@
-import { readFile } from 'node:fs/promises';
-import { create, type Font } from 'fontkitten';
 import sharp from 'sharp';
-
-const FONTE = 'node_modules/@fontsource-variable/red-hat-text/files/red-hat-text-latin-wght-normal.woff2';
-let fonte: Font | undefined;
-
-/** Texto vira traçado: o servidor de build pode não ter fonte nenhuma. */
-async function tracado(texto: string, tamanho: number) {
-  if (!fonte) {
-    const f = create(await readFile(FONTE));
-    if (f.isCollection) throw new Error(`${FONTE} tem mais de uma fonte`);
-    fonte = f;
-  }
-  const escala = tamanho / fonte.unitsPerEm;
-  let x = 0;
-  let d = '';
-  for (const letra of texto) {
-    const g = fonte.glyphForCodePoint(letra.codePointAt(0) ?? 32);
-    d += `<path transform="translate(${x})" d="${g.path.toSVG()}"/>`;
-    x += g.advanceWidth;
-  }
-  return { svg: (px: number, py: number) => `<g transform="translate(${px} ${py}) scale(${escala} ${-escala})">${d}</g>`, largura: x * escala };
-}
+import { tracado } from './traco.ts';
 
 /** JPEG com uma tarja embaixo. Fora do site a imagem não tem legenda, então o aviso vai dentro dela. */
 export async function comTarja(arquivo: string, linhas: string[], cores: { fundo: string; texto: string }): Promise<Buffer> {

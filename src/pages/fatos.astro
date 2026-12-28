@@ -1,0 +1,82 @@
+---
+import Botao from '../components/Botao.astro';
+import Fontes from '../components/Fontes.astro';
+import { empreendimentos } from '../config/empreendimentos.ts';
+import Base from '../layouts/Base.astro';
+import { linkWhatsApp } from '../lib/contato.ts';
+import { doPredio } from '../lib/dados-estruturados.ts';
+import { FATOS_EM, gruposDeFatos, situacaoDe } from '../lib/fatos.ts';
+import { dataPorExtenso } from '../lib/formato.ts';
+
+// O Casablanca e o Cartier têm página própria. O Merlot só aparece aqui.
+const merlot = empreendimentos.find((e) => e.id === 'merlot');
+const situacao = merlot && situacaoDe(merlot);
+const nos = merlot && situacao ? [doPredio(merlot, situacao.resposta, Astro.site)] : [];
+---
+
+<Base rota="/fatos" nos={nos}>
+  <section class="secao" data-hora="papel">
+    <h1>A N3 em fatos.</h1>
+    <p class="guia">
+      Tem informação antiga sobre os nossos prédios circulando por aí. Esta página diz o que vale. Conferida em{' '}
+      <time datetime={FATOS_EM}>{dataPorExtenso(FATOS_EM)}</time>.
+    </p>
+    {
+      gruposDeFatos.map((g) => (
+        <>
+          <h2>{g.titulo}</h2>
+          <dl>
+            {g.itens.map((f) => (
+              <div>
+                <dt>{f.pergunta}</dt>
+                <dd>
+                  <p>{f.resposta.replace(' m²', '\u00a0m²')}</p>
+                  {f.fonte && <Fontes fontes={[f.fonte]} />}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </>
+      ))
+    }
+    <p class="fim"><Botao href={linkWhatsApp()}>Perguntar no WhatsApp</Botao></p>
+  </section>
+</Base>
+
+<style>
+  h2 {
+    margin-top: var(--e6);
+    font-size: var(--t-item);
+  }
+
+  dl {
+    max-width: 64rem;
+    margin-top: var(--e2);
+  }
+
+  dl div {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    gap: 4px var(--e4);
+    padding: var(--e3) 0;
+    border-top: 1px solid var(--linha);
+  }
+
+  dt {
+    font-weight: 600;
+  }
+
+  dd :global(p + p) {
+    margin-top: 4px;
+  }
+
+  .fim {
+    margin-top: var(--e4);
+  }
+
+  @media (max-width: 820px) {
+    dl div {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

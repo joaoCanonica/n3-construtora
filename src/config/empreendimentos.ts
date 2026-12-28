@@ -50,6 +50,7 @@ export const empreendimentos: EntradaEmpreendimento[] = [
     cidade: confirmado('Tijucas', INVESTIGACAO),
     situacao: confirmado('entregue', post('DAbfUJ4P-YS')),
     ano: confirmado(2024, post('DAbfUJ4P-YS')),
+    entregueEm: confirmado('2024-09', post('DAbfUJ4P-YS')),
     unidades: aviso(18, PEDIDO),
   },
   {

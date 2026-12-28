@@ -8,6 +8,7 @@ import { publico } from '../config/campo.ts';
 import { perguntas as p, registro, type Pergunta as Dados } from '../config/perguntas.ts';
 import Base from '../layouts/Base.astro';
 import { linkWhatsApp } from '../lib/contato.ts';
+import { perguntasFrequentes } from '../lib/dados-estruturados.ts';
 
 const casablanca = await getEntry('empreendimentos', 'casablanca');
 if (!casablanca) throw new Error('Casablanca não está em src/config/empreendimentos.ts');
@@ -16,13 +17,23 @@ const grupos: { titulo: string; hora: 'dia' | 'manha'; itens: Dados[] }[] = [
   { titulo: 'No papel', hora: 'dia', itens: [p.afetacao, p.vaga] },
   { titulo: 'No dia a dia', hora: 'manha', itens: [p.temporada, p.instalado, p.conserto] },
 ];
+
+const d = casablanca.data;
+const [numero, cartorio] = [publico(d.registroIncorporacao), publico(d.cartorio)];
+const noCasablanca = (t: string | null) => (t ? [`No Casablanca: ${t}`] : []);
+const faq = perguntasFrequentes([
+  {
+    pergunta: registro.pergunta,
+    resposta: [...registro.explica, ...noCasablanca(numero && cartorio ? `registro ${numero}, ${cartorio}.` : null)].join(' '),
+  },
+  ...grupos.flatMap((g) => g.itens).map((q) => ({
+    pergunta: q.pergunta,
+    resposta: [...q.explica, ...noCasablanca(publico(q.casablanca))].join(' '),
+  })),
+]);
 ---
 
-<Base
-  titulo="O que perguntar antes de comprar"
-  descricao="Registro de incorporação, patrimônio de afetação, matrícula da vaga, aluguel por temporada, memorial e garantia: o que perguntar antes de comprar um loft na planta."
-  hora="papel"
->
+<Base rota="/antes-de-comprar" nos={[faq]}>
   <section class="secao" data-hora="papel">
     <h1>Pergunte antes de comprar.</h1>
     <p class="guia">Vale para o nosso prédio e para o de qualquer construtora. Peça tudo por escrito.</p>

@@ -20,11 +20,7 @@ const ultimo = (await marcosDe('casablanca')).filter((m) => !m.previsto).at(-1);
 const arquivoDoMemorial = publico(memorial);
 ---
 
-<Base
-  titulo="Para corretores"
-  descricao="Material do Residencial Casablanca para corretores: planta, imagens com aviso, situação da obra e um link com o seu nome."
-  hora="ouro"
->
+<Base rota="/corretores">
   <section class="secao" data-hora="ouro">
     <h1>Corretor, seu material fica aqui.</h1>
     <p class="guia">Baixe, mande ao cliente e use o link com o seu nome. Não precisa de senha.</p>

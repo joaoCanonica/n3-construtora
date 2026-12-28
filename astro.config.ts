@@ -5,11 +5,12 @@ import { publico } from './src/config/campo.ts';
 import { empresa } from './src/config/empresa.ts';
 import sistema from './src/integrations/sistema.ts';
 import trava from './src/integrations/trava.ts';
+import { enderecoDoSite } from './src/lib/ambiente.ts';
 
-const dominio = publico(empresa.dominio);
+const site = enderecoDoSite(publico(empresa.dominio));
 
 export default defineConfig({
-  ...(dominio && { site: dominio }),
+  ...(site && { site }),
   // Tudo é estático, menos o envio do cadastro do corretor. Fora da Vercel, o Node roda a mesma rota.
   adapter: process.env['VERCEL'] ? vercel() : node({ mode: 'standalone' }),
   integrations: [trava(), sistema()],

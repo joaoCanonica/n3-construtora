@@ -30,6 +30,14 @@ O formulário de `/corretores` é a única parte que roda no servidor. Ele manda
 3. Com o domínio verificado na Resend, preencha `EMAIL_REMETENTE`.
 4. No Firewall da Vercel, crie um limite de envios para `POST /corretores/enviar`. O código já limita a cinco por acesso a cada dez minutos, mas cada instância conta sozinha.
 
+## Google e assistentes de IA
+
+Título, descrição e cartão de compartilhamento ficam em `src/lib/paginas.ts`. O sitemap, o `robots.txt`, o `llms.txt` e os dados estruturados saem dos mesmos dados do site.
+
+Enquanto a N3 não tem domínio, o endereço vem da Vercel. Deixe ligada a opção que expõe as variáveis de sistema no projeto. Com o domínio, preencha `dominio` em `src/config/empresa.ts`.
+
+O que a N3 precisa arrumar fora do site está em `docs/CHECKLIST_N3.md`.
+
 ## O que não é do site
 
 `docs/`, `prototipo/`, `assets/`, `videos/` e `n3-repo-kit/` são material de trabalho e não vão para o deploy.

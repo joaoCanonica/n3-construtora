@@ -28,6 +28,11 @@ export const empresa = {
   ),
   email: confirmado('comercial.n3construtora@gmail.com', 'Linktree da N3, lido em 27/12/2026'),
   horario: confirmado('Segunda a sexta, das 9h às 17h30', PERFIL_GOOGLE),
+  /** O mesmo horário, no formato que o Google lê. */
+  expediente: confirmado(
+    { dias: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], abre: '09:00', fecha: '17:30' },
+    PERFIL_GOOGLE,
+  ),
   instagram: confirmado('https://www.instagram.com/n3construtora/', 'Perfil @n3construtora'),
   notaGoogle: confirmado({ nota: 5.0, avaliacoes: 82, lidaEm: '2026-12-27' }, PERFIL_GOOGLE),
 
@@ -43,5 +48,5 @@ export const empresa = {
   ),
   origemNomeAmanda: aviso<string>(null, 'Explicar o nome do Residencial Amanda Luiza depende do aval da N3'),
   espanhol: aviso<boolean>(null, 'Versão em espanhol fica para a fase 2. A N3 precisa aprovar'),
-  dominio: aviso<string>(null, 'Endereço do site ainda não definido. Sem ele não há canonical nem sitemap'),
+  dominio: aviso<string>(null, 'Endereço do site ainda não definido. Até lá, o Google recebe o endereço da Vercel'),
 };

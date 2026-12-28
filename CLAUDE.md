@@ -45,5 +45,7 @@ src/config/dados.ts      reúne o que a trava do build confere. Config nova entr
 src/lib/contato.ts       única função que gera link de WhatsApp
 src/lib/midia.ts         única porta para texto alternativo e aviso de imagem ilustrativa
 src/lib/indicacao.ts     link do corretor (?c=nome) e o "Indicado por" na mensagem
+src/lib/paginas.ts       título, descrição e cartão de cada página. Página nova entra aqui
+src/lib/fatos.ts         fatos curtos de /fatos e do llms.txt. Mudou um fato: trocar FATOS_EM
 src/pages/corretores/enviar.astro   única rota no servidor: cadastro do corretor. Chaves em .env.example
 docs/N3_PACOTE_PROMPTS_CODE.md   sequência do trabalho: uma sessão = um prompt = um commit

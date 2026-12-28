@@ -48,6 +48,7 @@ export const empreendimento = z
     inicio: campoDe(z.number().int().min(2010)).optional(),
     /** Ano da entrega. Obra ainda não entregue usa previsaoEntrega. */
     ano: campoDe(z.number().int().min(2010)).optional(),
+    entregueEm: campoDe(dataParcial).optional(),
     unidades: campoDe(z.number().int().positive()),
     areaMin: campoDe(metros).optional(),
     areaMax: campoDe(metros).optional(),

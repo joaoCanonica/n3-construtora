@@ -5,9 +5,12 @@ import { fachadas } from '../../config/fachadas.ts';
 import Base from '../../layouts/Base.astro';
 import { marcosDe } from '../../lib/diario.ts';
 import { linkWhatsApp } from '../../lib/contato.ts';
+import { doPredio } from '../../lib/dados-estruturados.ts';
+import { situacaoDe } from '../../lib/fatos.ts';
 import { metros } from '../../lib/espelho.ts';
 import { dataPorExtenso } from '../../lib/formato.ts';
 import { paginaPronta } from '../../lib/navegacao.ts';
+import type { Rota } from '../../lib/paginas.ts';
 import { temBloqueante } from '../../lib/pendencias.ts';
 import Botao from '../Botao.astro';
 import Ficha from '../Ficha.astro';
@@ -17,10 +20,10 @@ import Espelho from './Espelho.astro';
 import Registro from './Registro.astro';
 
 interface Props {
-  id: string;
-  descricao: string;
+  rota: Rota;
 }
-const { id, descricao } = Astro.props;
+const { rota } = Astro.props;
+const id = rota.slice(1);
 const entrada = await getEntry('empreendimentos', id);
 if (!entrada) throw new Error(`${id} não está em src/config/empreendimentos.ts`);
 const d = entrada.data;
@@ -37,11 +40,13 @@ const [bairro, cidade] = [publico(d.bairro), publico(d.cidade)];
 const plantas = d.plantas.map(publico).filter((p) => p !== null);
 const localizacao = publico(d.localizacao);
 const fachada = fachadas[id];
+const fato = situacaoDe({ ...d, id });
+const nos = fato ? [doPredio({ ...d, id }, fato.resposta, Astro.site, rota)] : [];
 const falar = linkWhatsApp({ tipo: 'empreendimento', nome: d.nome });
 const mapa = bairro && `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`Bairro ${bairro}, ${cidade} SC`)}`;
 ---
 
-<Base titulo={`${d.nome}, ${cidade}`} descricao={descricao} semIndice={temBloqueante(d)}>
+<Base rota={rota} semIndice={temBloqueante(d)} nos={nos}>
   <section class="abertura" data-hora="manha">
     <div class="chamada">
       <h1>{d.nome}</h1>
