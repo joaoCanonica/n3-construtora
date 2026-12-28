@@ -10,7 +10,7 @@ pnpm dev
 - `pnpm check` confere tipos, testes e manifesto de mídia.
 - `pnpm qa` confere o build no navegador. O passo a passo e o último resultado estão em `docs/QA.md`.
 - `pnpm build` é produção. **Falha de propósito** enquanto houver dado bloqueante em `src/config`, e mostra a lista.
-- `pnpm build:previa` gera o site com `noindex`, para mostrar à N3 antes de tudo estar confirmado. Os previews da Vercel usam esse modo sozinhos.
+- `pnpm build:previa` gera o site com `noindex`, para mostrar à N3 antes de tudo estar confirmado. Os previews da Vercel usam esse modo sozinhos. A produção também, enquanto faltar resposta da N3 e `dominio` estiver vazio em `src/config/empresa.ts`. Com o domínio preenchido, pendência bloqueante volta a parar o build.
 
 Regras do projeto e mapa do código: `CLAUDE.md`. Sequência do trabalho: `docs/N3_PACOTE_PROMPTS_CODE.md`.
 
