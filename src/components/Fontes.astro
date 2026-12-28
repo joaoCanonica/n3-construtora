@@ -1,0 +1,33 @@
+---
+import type { Fonte } from '../config/perguntas.ts';
+
+interface Props {
+  fontes: Fonte[];
+}
+const { fontes } = Astro.props;
+---
+
+<p>
+  {fontes.length > 1 ? 'Fontes: ' : 'Fonte: '}
+  {
+    fontes.map((f, i) => (
+      <>
+        {i > 0 && '; '}
+        <a href={f.url}>{f.nome}</a>
+      </>
+    ))
+  }.
+</p>
+
+<style>
+  p {
+    margin-top: var(--e2);
+    color: var(--secundario);
+    font-size: var(--t-nota);
+  }
+
+  a {
+    display: inline-block;
+    padding: 4px 0;
+  }
+</style>

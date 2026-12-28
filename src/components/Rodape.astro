@@ -1,0 +1,98 @@
+---
+import { getCollection } from 'astro:content';
+import { publico } from '../config/campo.ts';
+import { empresa } from '../config/empresa.ts';
+import { linkWhatsApp } from '../lib/contato.ts';
+import { itensDoRodape, type ItemNav } from '../lib/navegacao.ts';
+import Marca from './Marca.astro';
+
+interface Props {
+  itens?: ItemNav[];
+}
+const { itens = itensDoRodape } = Astro.props;
+
+const e = publico(empresa.endereco);
+const email = publico(empresa.email);
+const instagram = publico(empresa.instagram);
+const registros = (await getCollection('empreendimentos')).flatMap(({ data }) => {
+  const numero = publico(data.registroIncorporacao);
+  const cartorio = publico(data.cartorio);
+  return numero && cartorio ? [`${data.nome}: registro de incorporação ${numero}, ${cartorio}.`] : [];
+});
+---
+
+<footer data-hora="noite">
+  <div class="marca"><Marca /></div>
+  <div class="colunas">
+    <address>
+      <a href={linkWhatsApp()}>WhatsApp {publico(empresa.whatsapp)?.exibicao}</a>
+      {email && <a href={`mailto:${email}`}>{email}</a>}
+      {instagram && <a href={instagram}>Instagram</a>}
+      <span>{publico(empresa.horario)}</span>
+    </address>
+    {
+      itens.length > 0 && (
+        <nav aria-label="Rodapé">
+          {itens.map((i) => (
+            <a href={i.href}>{i.rotulo}</a>
+          ))}
+        </nav>
+      )
+    }
+  </div>
+  <div class="legal">
+    <p>
+      {publico(empresa.razaoSocial)}. CNPJ {publico(empresa.cnpj)}.
+      {e && ` ${e.rua}, ${e.numero}, ${e.bairro}, ${e.cidade}/${e.uf}, ${e.cep}.`}
+    </p>
+    {registros.map((r) => <p>{r}</p>)}
+    <p>Site feito pela WAXLO.</p>
+  </div>
+</footer>
+
+<style>
+  footer {
+    padding: var(--e5) var(--margem) var(--e4);
+  }
+
+  .marca {
+    height: clamp(56px, 7vw, 88px);
+    color: var(--destaque);
+  }
+
+  .colunas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e3) clamp(40px, 10vw, 160px);
+    margin: var(--e4) 0;
+  }
+
+  address,
+  nav {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    font-style: normal;
+  }
+
+  a,
+  span {
+    padding: 10px 0;
+    overflow-wrap: anywhere;
+  }
+
+  .legal {
+    padding-top: var(--e3);
+    border-top: 1px solid var(--linha);
+    color: var(--secundario);
+    font-size: var(--t-nota);
+  }
+
+  .legal p {
+    max-width: 52rem;
+  }
+
+  .legal p + p {
+    margin-top: var(--e1);
+  }
+</style>

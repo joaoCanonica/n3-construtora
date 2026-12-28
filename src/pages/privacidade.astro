@@ -1,0 +1,64 @@
+---
+import { publico } from '../config/campo.ts';
+import { empresa } from '../config/empresa.ts';
+import { ATUALIZADA_EM, privacidade } from '../config/privacidade.ts';
+import Base from '../layouts/Base.astro';
+import { dataPorExtenso } from '../lib/formato.ts';
+
+const email = publico(empresa.email);
+const guarda = publico(privacidade.guarda);
+---
+
+<Base rota="/privacidade">
+  <article class="secao" data-hora="papel">
+    <h1>Privacidade</h1>
+    <p class="guia">O site não usa cookies, não tem anúncio e não acompanha você em outros sites.</p>
+
+    <h2>Quem responde pelos dados</h2>
+    <p>{publico(empresa.razaoSocial)}, CNPJ {publico(empresa.cnpj)}. Contato: {email && <a href={`mailto:${email}`}>{email}</a>}.</p>
+
+    <h2>O cadastro do corretor</h2>
+    <p>
+      É o único formulário que manda dados pessoais à N3: nome, CRECI, imobiliária e WhatsApp. Eles servem para o comercial falar com você e mandar o
+      material. A N3 só usa com a sua autorização, marcada no formulário.
+    </p>
+    <p>Os dados seguem para o e-mail da N3 pela Resend, um serviço de envio dos Estados Unidos, e para o WhatsApp, quando você envia a mensagem.</p>
+    <p>{guarda ?? 'Prazo de guarda: a informar pela N3 antes da publicação.'}</p>
+
+    <h2>O link do corretor</h2>
+    <p>
+      Se você chegou pelo link de um corretor, o nome dele fica guardado na aba do navegador e entra na sua mensagem de WhatsApp. Você vê a mensagem antes
+      de enviar e pode apagar essa parte. Fechou a aba, o nome some.
+    </p>
+
+    <h2>A conta do aluguel</h2>
+    <p>A conta é feita no seu aparelho. Os valores ficam no endereço da página, para você poder compartilhar. Quem receber o link vê os valores.</p>
+
+    <h2>A hospedagem</h2>
+    <p>O site fica na Vercel, que registra dados técnicos do acesso, como o endereço IP, para manter o serviço no ar e seguro. O IP também limita envios repetidos do formulário.</p>
+
+    <h2>O que você pode pedir</h2>
+    <p>
+      A lei (LGPD, artigo 18) deixa você ver, corrigir e apagar os seus dados, e retirar a autorização a qualquer momento. Escreva para o e-mail acima.
+      Se a resposta não resolver, você pode reclamar na Autoridade Nacional de Proteção de Dados (ANPD).
+    </p>
+    <p class="data">Atualizada em {dataPorExtenso(ATUALIZADA_EM)}.</p>
+  </article>
+</Base>
+
+<style>
+  h2 {
+    margin-top: var(--e5);
+    font-size: var(--t-item);
+  }
+
+  p:not(.guia) {
+    max-width: 42rem;
+    margin-top: var(--e2);
+  }
+
+  .data {
+    color: var(--secundario);
+    font-size: var(--t-nota);
+  }
+</style>

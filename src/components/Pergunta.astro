@@ -1,0 +1,61 @@
+---
+interface Props {
+  pergunta: string;
+  aberta?: boolean;
+}
+const { pergunta, aberta = false } = Astro.props;
+---
+
+<details open={aberta}>
+  <summary><h3>{pergunta}</h3></summary>
+  <div><slot /></div>
+</details>
+
+<style>
+  details {
+    max-width: 52rem;
+    border-top: 1px solid var(--linha);
+  }
+
+  details:last-of-type {
+    border-bottom: 1px solid var(--linha);
+  }
+
+  summary {
+    display: grid;
+    grid-template-columns: 1fr 18px;
+    align-items: center;
+    gap: var(--e3);
+    min-height: 72px;
+    padding: var(--e2) 0;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* Mais e menos, para dizer se está aberta. */
+  summary::after {
+    width: 18px;
+    height: 18px;
+    background:
+      linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat,
+      linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat;
+    content: '';
+  }
+
+  details[open] summary::after {
+    background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat;
+  }
+
+  div {
+    max-width: 40rem;
+    padding-bottom: var(--e3);
+  }
+
+  div :global(p + p) {
+    margin-top: var(--e2);
+  }
+</style>

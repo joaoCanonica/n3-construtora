@@ -1,0 +1,98 @@
+---
+import { getEntry } from 'astro:content';
+import Botao from '../components/Botao.astro';
+import Cabe from '../components/Cabe/Cabe.astro';
+import Conta from '../components/home/Conta.astro';
+import Historia from '../components/home/Historia.astro';
+import Parede from '../components/home/Parede.astro';
+import LinhaDoTempo from '../components/LinhaDoTempo.astro';
+import { publico } from '../config/campo.ts';
+import { empresa } from '../config/empresa.ts';
+import Base from '../layouts/Base.astro';
+import { marcosDe } from '../lib/diario.ts';
+import { linkWhatsApp } from '../lib/contato.ts';
+import { dataPorExtenso } from '../lib/formato.ts';
+import { paginaPronta } from '../lib/navegacao.ts';
+
+const casablanca = await getEntry('empreendimentos', 'casablanca');
+if (!casablanca) throw new Error('Casablanca não está em src/config/empreendimentos.ts');
+
+const { nome, ...dados } = casablanca.data;
+const unidades = publico(dados.unidades);
+const bairro = publico(dados.bairro);
+const areaMin = publico(dados.areaMin);
+const areaMax = publico(dados.areaMax);
+const previsao = publico(dados.previsaoEntrega);
+const google = publico(empresa.notaGoogle);
+const maps = publico(empresa.googleMaps);
+---
+
+<Base rota="/">
+  <Cabe empreendimento={nome} unidades={unidades} pagina={`/${casablanca.id}`} />
+
+  <section class="secao" id="obra" data-hora="noite">
+    <h2>A obra, do jeito que ela está.</h2>
+    <p class="guia">
+      {bairro && `O Casablanca fica no bairro ${bairro}. `}
+      {unidades && areaMin && areaMax && `São ${unidades} lofts, de ${areaMin} a ${areaMax}\u00a0m². `}
+      {previsao && `A previsão de entrega informada é ${dataPorExtenso(previsao)}. `}
+      As datas abaixo são as que a própria N3 publicou.
+    </p>
+    <LinhaDoTempo rotulo="Diário da obra" marcos={await marcosDe('casablanca')} />
+    {paginaPronta('/obra') && <Botao href="/obra" variante="texto">Ver o diário completo</Botao>}
+  </section>
+
+  <Parede />
+  <Conta />
+  <Historia />
+
+  {
+    google && (
+      <section class="secao" id="avaliacoes" data-hora="papel">
+        <h2>
+          Nota {google.nota.toLocaleString('pt-BR', { minimumFractionDigits: 1 })} no Google, com {google.avaliacoes} avaliações.
+        </h2>
+        <p class="guia">
+          Lida em {dataPorExtenso(google.lidaEm)}. Vale ler o que cada cliente escreveu, direto na fonte.
+        </p>
+        {maps && (
+          <p class="acao">
+            <Botao href={maps} variante="texto">
+              Ler as avaliações no Google
+            </Botao>
+          </p>
+        )}
+      </section>
+    )
+  }
+
+  <section class="secao corretor" id="corretor" data-hora="ouro">
+    <div>
+      <h2>Corretor, seu material fica aqui.</h2>
+      <p class="guia">
+        Planta, imagens e a situação da obra num lugar só, para você mandar ao cliente na hora.
+      </p>
+    </div>
+    {
+      paginaPronta('/corretores') ? (
+        <Botao href="/corretores">Ver o material</Botao>
+      ) : (
+        <Botao href={linkWhatsApp({ tipo: 'corretor' })}>Pedir acesso</Botao>
+      )
+    }
+  </section>
+</Base>
+
+<style>
+  .acao {
+    margin-top: var(--e2);
+  }
+
+  .corretor {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--e4);
+  }
+</style>

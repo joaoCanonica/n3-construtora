@@ -1,0 +1,94 @@
+---
+// Sem JavaScript, o formulário abre o próprio link: /casablanca?c=nome. Com JavaScript, mostra o link para copiar.
+import { PARAMETRO } from '../../lib/indicacao.ts';
+import Botao from '../Botao.astro';
+---
+
+<form class="gerador" action="/casablanca" method="get">
+  <label for="indicador">Seu nome, como o cliente conhece</label>
+  <div class="linha">
+    <input id="indicador" name={PARAMETRO} required minlength="2" maxlength="60" autocomplete="name" />
+    <Botao type="submit">Criar meu link</Botao>
+  </div>
+  <div class="pronto" hidden>
+    <a class="link" href="/casablanca"></a>
+    <Botao class="copiar" variante="texto">Copiar o link</Botao>
+  </div>
+  <p class="retorno" role="status"></p>
+  <noscript><p>O Casablanca vai abrir. Copie o endereço da página: ele já leva o seu nome.</p></noscript>
+</form>
+
+<style>
+  form {
+    max-width: 40rem;
+    margin-top: var(--e4);
+  }
+
+  label {
+    font-weight: 600;
+  }
+
+  .linha {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e2);
+    margin-top: var(--e1);
+  }
+
+  input {
+    flex: 1 1 16rem;
+    min-width: 0;
+    min-height: 54px;
+    padding: 0 14px;
+    border: 1px solid var(--secundario);
+    border-radius: var(--raio);
+    background: var(--papel);
+    color: var(--verde);
+    font: inherit;
+  }
+
+  .pronto:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--e1) var(--e3);
+    margin-top: var(--e3);
+  }
+
+  .link {
+    overflow-wrap: anywhere;
+    font-size: var(--t-guia);
+  }
+
+  .retorno {
+    min-height: 1.6em;
+    margin-top: var(--e1);
+  }
+</style>
+
+<script>
+  import { limparNome, linkDoCorretor } from '../../lib/indicacao.ts';
+
+  const form = document.querySelector<HTMLFormElement>('.gerador');
+  const campo = form?.querySelector('input');
+  const pronto = form?.querySelector<HTMLElement>('.pronto');
+  const link = form?.querySelector<HTMLAnchorElement>('.link');
+  const retorno = form?.querySelector('.retorno');
+  if (form && campo && pronto && link && retorno) {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nome = limparNome(campo.value);
+      pronto.hidden = !nome;
+      retorno.textContent = nome ? 'Link pronto.' : 'Escreva o nome só com letras.';
+      if (nome) link.href = link.textContent = linkDoCorretor(location.origin, nome);
+    });
+    form.querySelector('.copiar')?.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(link.href);
+        retorno.textContent = 'Link copiado.';
+      } catch {
+        retorno.textContent = 'Não deu para copiar. Segure o dedo no link e copie por lá.';
+      }
+    });
+  }
+</script>

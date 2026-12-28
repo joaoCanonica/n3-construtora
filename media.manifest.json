@@ -1,0 +1,218 @@
+[
+  {
+    "arquivo": "public/video/obra-laje-1.mp4",
+    "origem": "Vídeo da N3 no Instagram (V6), sem som e sem legenda",
+    "pessoaIdentificavel": false,
+    "autorizacao": false,
+    "alt": "Drone sobre a concretagem da primeira laje do Casablanca",
+    "ilustrativa": false
+  },
+  {
+    "arquivo": "public/video/obra-laje-2.mp4",
+    "origem": "Vídeo da N3 no Instagram (V15), sem som e sem legenda",
+    "pessoaIdentificavel": false,
+    "autorizacao": false,
+    "alt": "Drone sobre a segunda laje, com a bomba lançando concreto na armação",
+    "ilustrativa": false
+  },
+  {
+    "arquivo": "public/video/obra-laje-3.mp4",
+    "origem": "Vídeo da N3 no Instagram (V11), sem som e sem legenda",
+    "pessoaIdentificavel": false,
+    "autorizacao": false,
+    "alt": "Drone de lado para a terceira laje, com a equipe espalhando concreto",
+    "ilustrativa": false
+  },
+  {
+    "arquivo": "public/video/obra-laje-4.mp4",
+    "origem": "Vídeo da N3 no Instagram (V13), sem som e sem legenda",
+    "pessoaIdentificavel": false,
+    "autorizacao": false,
+    "alt": "Drone sobre a última laje, com o bairro ao fundo",
+    "ilustrativa": false
+  },
+  {
+    "arquivo": "public/video/obra-por-do-sol.mp4",
+    "origem": "Vídeo da N3 no Instagram (V13), sem som e sem legenda",
+    "pessoaIdentificavel": false,
+    "autorizacao": false,
+    "alt": "Drone diante da estrutura do Casablanca no pôr do sol",
+    "ilustrativa": false
+  },
+  {
+    "arquivo": "src/assets/cartier/aerea.webp",
+    "origem": "Imagem da N3 no Instagram (I42)",
+    "pessoaIdentificavel": false,
+    "autorizacao": false,
+    "alt": "Residencial Cartier visto de cima, entre as casas da rua",
+    "ilustrativa": true
+  },
+  {
+    "arquivo": "src/assets/cartier/fachada-frontal.webp",
+    "origem": "Render da N3 no Instagram (I47)",
+    "pessoaIdentificavel": false,
+    "autorizacao": false,
+    "alt": "Fachada do Residencial Cartier de frente, em tom claro com pórtico marrom na entrada",
+    "ilustrativa": true
+  },
+  {
+    "arquivo": "src/assets/cartier/fachada-lateral.webp",
+    "origem": "Render da N3 no Instagram (I37)",
+    "pessoaIdentificavel": false,
+    "autorizacao": false,
+    "alt": "Residencial Cartier visto da rua, com a lateral e a entrada da garagem",
+    "ilustrativa": true
+  },
+  {
+    "arquivo": "src/assets/casablanca/dormitorio.webp",
+    "origem": "Render da N3 no Instagram (I22)",
+    "pessoaIdentificavel": false,
+    "autorizacao": false,
+    "alt": "Dormitório com cama de casal, parede verde e cortina clara",
+    "ilustrativa": true
+  },
+  {
+    "arquivo": "src/assets/casablanca/fachada-dia.webp",
+    "origem": "Render da N3 no Instagram (I15 e I16), partes unidas pela WAXLO",
+    "pessoaIdentificavel": false,
+    "autorizacao": false,
+    "alt": "Fachada do Residencial Casablanca de frente, com três andares de janelas acesas e portão na altura da rua",
+    "ilustrativa": true
+  },
+  {
+    "arquivo": "src/assets/casablanca/fachada-noite.webp",
+    "origem": "Render da N3 no Instagram (I15 e I16), com ajuste noturno da WAXLO",
+    "pessoaIdentificavel": false,
+    "autorizacao": false,
+    "alt": "Fachada do Residencial Casablanca à noite, com as janelas acesas",
+    "ilustrativa": true
+  },
+  {
+    "arquivo": "src/assets/casablanca/hall-elevador.webp",
+    "origem": "Render da N3 no Instagram (I19)",
+    "pessoaIdentificavel": false,
+    "autorizacao": false,
+    "alt": "Hall do Casablanca com porta de elevador em metal e parede em tom de pedra clara",
+    "ilustrativa": true
+  },
+  {
+    "arquivo": "src/assets/casablanca/living.webp",
+    "origem": "Render da N3 no Instagram (I21)",
+    "pessoaIdentificavel": false,
+    "autorizacao": false,
+    "alt": "Living do loft com sofá, cozinha em L ao fundo e janela em cima da pia",
+    "ilustrativa": true
+  },
+  {
+    "arquivo": "src/assets/casablanca/perspectiva.webp",
+    "origem": "Render da N3 no Instagram (I26)",
+    "pessoaIdentificavel": false,
+    "autorizacao": false,
+    "alt": "Residencial Casablanca visto da esquina, com floreiras nas janelas e recuo para carro na entrada",
+    "ilustrativa": true
+  },
+  {
+    "arquivo": "src/assets/casablanca/salao-de-festas.webp",
+    "origem": "Render da N3 no Instagram (I24)",
+    "pessoaIdentificavel": false,
+    "autorizacao": false,
+    "alt": "Salão de festas do Casablanca com mesas redondas, cadeiras de madeira e plantas pendentes",
+    "ilustrativa": true
+  },
+  {
+    "arquivo": "src/assets/obra/laje1.webp",
+    "origem": "Vídeo da N3 no Instagram (V6)",
+    "pessoaIdentificavel": false,
+    "autorizacao": false,
+    "alt": "Vista aérea da concretagem da primeira laje do Casablanca",
+    "ilustrativa": false
+  },
+  {
+    "arquivo": "src/assets/obra/laje2.webp",
+    "origem": "Vídeo da N3 no Instagram (V15)",
+    "pessoaIdentificavel": false,
+    "autorizacao": false,
+    "alt": "Segunda laje vista de cima, com a armação sendo concretada",
+    "ilustrativa": false
+  },
+  {
+    "arquivo": "src/assets/obra/laje3.webp",
+    "origem": "Vídeo da N3 no Instagram (V11)",
+    "pessoaIdentificavel": false,
+    "autorizacao": false,
+    "alt": "Equipe na terceira laje, com o braço da bomba de concreto",
+    "ilustrativa": false
+  },
+  {
+    "arquivo": "src/assets/obra/laje4.webp",
+    "origem": "Vídeo da N3 no Instagram (V13)",
+    "pessoaIdentificavel": false,
+    "autorizacao": false,
+    "alt": "Vista aérea da última laje sendo concretada",
+    "ilustrativa": false
+  },
+  {
+    "arquivo": "src/assets/obra/por-do-sol.webp",
+    "origem": "Vídeo da N3 no Instagram (V13)",
+    "pessoaIdentificavel": false,
+    "autorizacao": false,
+    "alt": "Estrutura do Casablanca com o sol se pondo atrás",
+    "ilustrativa": false
+  },
+  {
+    "arquivo": "src/assets/obra/porcelanato.webp",
+    "origem": "Vídeo da N3 no Instagram (V14)",
+    "pessoaIdentificavel": false,
+    "autorizacao": false,
+    "alt": "Mão sobre o porcelanato já assentado",
+    "ilustrativa": false
+  },
+  {
+    "arquivo": "src/assets/parede/acabamento.webp",
+    "origem": "Vídeo da N3 no Instagram (V14), quadro cortado acima da legenda",
+    "pessoaIdentificavel": false,
+    "autorizacao": false,
+    "alt": "Parede já revestida no Casablanca, com a caixa da tomada aberta",
+    "ilustrativa": false
+  },
+  {
+    "arquivo": "src/assets/parede/instalacoes.webp",
+    "origem": "Vídeo da N3 no Instagram (V10), quadro sem ninguém em cena",
+    "pessoaIdentificavel": false,
+    "autorizacao": false,
+    "alt": "Parede em obra com os canos e os conduítes à mostra, embaixo e ao lado da janela",
+    "ilustrativa": false
+  },
+  {
+    "arquivo": "src/assets/parede/tubos.webp",
+    "origem": "Vídeo da N3 no Instagram (V1), quadro cortado acima da legenda",
+    "pessoaIdentificavel": false,
+    "autorizacao": false,
+    "alt": "Tubos de água presos sob a laje, ainda sem o forro",
+    "ilustrativa": false
+  },
+  {
+    "arquivo": "src/assets/plantas/casablanca-areas.webp",
+    "origem": "Planta publicada pela N3 no Instagram (I53)",
+    "pessoaIdentificavel": false,
+    "autorizacao": false,
+    "alt": "Planta do loft: dormitório 11,25 m², living 17,90 m² e banheiro 3,64 m²",
+    "ilustrativa": true
+  },
+  {
+    "arquivo": "src/assets/plantas/planta-humanizada-a.webp",
+    "origem": "Planta publicada pela N3 no Instagram (I44 e I45), partes unidas pela WAXLO",
+    "pessoaIdentificavel": false,
+    "autorizacao": false,
+    "alt": "Planta mobiliada com dormitório em cima, cozinha em L e sala no meio e banheiro à esquerda",
+    "ilustrativa": true
+  },
+  {
+    "arquivo": "src/assets/plantas/planta-humanizada-b-parcial.webp",
+    "origem": "Planta publicada pela N3 no Instagram (I33), recorte parcial",
+    "pessoaIdentificavel": false,
+    "autorizacao": false,
+    "alt": "Planta mobiliada na horizontal: corredor de entrada, cozinha com sala, dormitório e banheiro",
+    "ilustrativa": true
+  }
+]

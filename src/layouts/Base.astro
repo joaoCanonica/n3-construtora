@@ -1,0 +1,88 @@
+---
+import '../styles/global.css';
+import { Font } from 'astro:assets';
+import FaixaPendencias from '../components/FaixaPendencias.astro';
+import Rodape from '../components/Rodape.astro';
+import Topo from '../components/Topo.astro';
+import { empresa } from '../config/empresa.ts';
+import { corDoTopo } from '../lib/cor.ts';
+import { ehPrevia } from '../lib/ambiente.ts';
+import type { Hora } from '../lib/formato.ts';
+import { daEmpresa, doSite, emJson, trilha, type No } from '../lib/dados-estruturados.ts';
+import type { ItemNav } from '../lib/navegacao.ts';
+import { cartaoDe, dePagina, type Rota } from '../lib/paginas.ts';
+
+type Props = {
+  /** Página pronta que ainda não deve aparecer no Google. */
+  semIndice?: boolean;
+  itens?: ItemNav[];
+  /** Dados estruturados só desta página. */
+  nos?: No[];
+} & (
+  | { rota: Rota }
+  /** Página fora do Google, como o retorno do formulário. */
+  | { rota?: never; titulo: string; descricao: string; hora?: Hora }
+);
+
+const props = Astro.props;
+const { itens, nos = [] } = props;
+const pagina = props.rota ? dePagina(props.rota) : { hora: 'manha' as const, ...props };
+const { titulo, descricao, hora } = pagina;
+const semIndice = props.semIndice || !props.rota || pagina.semIndice || ehPrevia();
+const tituloCompleto = titulo.includes(empresa.nome) ? titulo : `${titulo} | ${empresa.nome}`;
+const nav = itens ? { itens } : {};
+// Sem barra no fim, igual aos links do site.
+const canonica = Astro.site && props.rota ? new URL(props.rota, Astro.site) : null;
+const imagem = Astro.site && props.rota ? new URL(cartaoDe(props.rota), Astro.site) : null;
+const estruturados = props.rota
+  ? [daEmpresa(Astro.site), props.rota === '/' && doSite(Astro.site), trilha(props.rota, Astro.site), ...nos].filter((n) => !!n)
+  : [];
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{tituloCompleto}</title>
+    <meta name="description" content={descricao} />
+    {semIndice && <meta name="robots" content="noindex, nofollow" />}
+    {canonica && <link rel="canonical" href={canonica} />}
+    <meta name="theme-color" content={corDoTopo(hora)} />
+    <Font cssVariable="--fonte-alegreya" preload />
+    <Font cssVariable="--fonte-red-hat" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content={empresa.nome} />
+    <meta property="og:title" content={tituloCompleto} />
+    <meta property="og:description" content={descricao} />
+    {canonica && <meta property="og:url" content={canonica} />}
+    {
+      imagem && 'cartao' in pagina && (
+        <>
+          <meta property="og:image" content={imagem} />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          <meta property="og:image:alt" content={`${pagina.cartao} Imagem ilustrativa da fachada.`} />
+          <meta name="twitter:card" content="summary_large_image" />
+        </>
+      )
+    }
+    {estruturados.length > 0 && <script is:inline type="application/ld+json" set:html={emJson(estruturados)} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+    {import.meta.env.DEV && <FaixaPendencias />}
+    <Topo hora={hora} {...nav} />
+    <main id="conteudo" tabindex="-1">
+      <slot />
+    </main>
+    <Rodape {...nav} />
+    <script>
+      import { acompanharIndicacao } from '../lib/indicacao.ts';
+      acompanharIndicacao();
+    </script>
+  </body>
+</html>

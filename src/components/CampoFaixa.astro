@@ -1,0 +1,123 @@
+---
+import { formatar, type Formato } from '../lib/formato.ts';
+
+interface Props {
+  id: string;
+  rotulo: string;
+  min: number;
+  max: number;
+  passo: number;
+  valor: number;
+  formato: Formato;
+  ajuda?: string;
+}
+const { id, rotulo, min, max, passo, valor, formato, ajuda } = Astro.props;
+const texto = formatar(valor, formato);
+---
+
+<div class="campo">
+  <div class="linha">
+    <label for={id}>{rotulo}</label>
+    <output for={id} class="numero">{texto}</output>
+  </div>
+  {ajuda && <p id={`${id}-ajuda`}>{ajuda}</p>}
+  <input
+    type="range"
+    id={id}
+    name={id}
+    min={min}
+    max={max}
+    step={passo}
+    value={valor}
+    data-formato={formato}
+    aria-valuetext={texto}
+    aria-describedby={ajuda && `${id}-ajuda`}
+    style={`--p:${((valor - min) / (max - min)) * 100}%`}
+  />
+</div>
+
+<style>
+  .campo {
+    padding: var(--e2) 0;
+    border-bottom: 1px solid var(--linha);
+  }
+
+  .linha {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--e2);
+  }
+
+  label {
+    font-weight: 500;
+  }
+
+  output {
+    font-size: 1.75rem;
+    white-space: nowrap;
+  }
+
+  p {
+    color: var(--secundario);
+    font-size: var(--t-nota);
+  }
+
+  input {
+    display: block;
+    width: 100%;
+    height: var(--alvo);
+    background: none;
+    appearance: none;
+    cursor: pointer;
+  }
+
+  input:focus-visible {
+    outline-offset: 0;
+  }
+
+  input::-webkit-slider-runnable-track {
+    height: 3px;
+    background: linear-gradient(90deg, var(--texto) var(--p), var(--linha) var(--p));
+  }
+
+  input::-moz-range-track {
+    height: 3px;
+    background: linear-gradient(90deg, var(--texto) var(--p), var(--linha) var(--p));
+  }
+
+  input::-webkit-slider-thumb {
+    width: 28px;
+    height: 28px;
+    margin-top: -12.5px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--texto);
+    appearance: none;
+  }
+
+  input::-moz-range-thumb {
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--texto);
+  }
+</style>
+
+<script>
+  import { formatar, type Formato } from '../lib/formato.ts';
+
+  document.querySelectorAll<HTMLInputElement>('input[data-formato]').forEach((campo) => {
+    const saida = campo.closest('.campo')?.querySelector('output');
+    const mostrar = () => {
+      const texto = formatar(campo.valueAsNumber, campo.dataset['formato'] as Formato);
+      const [min, max] = [Number(campo.min), Number(campo.max)];
+      if (saida) saida.value = texto;
+      campo.setAttribute('aria-valuetext', texto);
+      campo.style.setProperty('--p', `${((campo.valueAsNumber - min) / (max - min)) * 100}%`);
+    };
+    campo.addEventListener('input', mostrar);
+    mostrar(); // o navegador pode devolver o valor antigo ao voltar para a página
+  });
+</script>

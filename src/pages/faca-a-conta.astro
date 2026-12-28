@@ -1,0 +1,77 @@
+---
+import Simulador from '../components/conta/Simulador.astro';
+import Base from '../layouts/Base.astro';
+---
+
+<Base rota="/faca-a-conta">
+  <section class="secao" data-hora="papel">
+    <h1>Faça a conta com os seus números.</h1>
+    <p class="guia">
+      Loft não é para todo mundo. Mexa nos valores e veja se faz sentido para você. Os que já estão preenchidos são só um
+      exemplo, não são preço nem oferta da N3.
+    </p>
+    <Simulador completa />
+  </section>
+
+  <section class="secao como" data-hora="dia">
+    <h2>Como a conta é feita</h2>
+    <div>
+      <p>O aluguel entra só nos meses com inquilino. Dele sai a taxa da imobiliária.</p>
+      <p>Depois saem o condomínio dos meses vazios, o IPTU e a manutenção. O que resta, dividido por doze, é a sobra do mês.</p>
+      <p>O percentual líquido é a sobra do ano sobre o valor do imóvel. O bruto é o aluguel de doze meses cheios, sem descontar nada.</p>
+      <p>A entrada e a parcela não mudam o percentual. Elas mostram quanto fica no seu bolso todo mês.</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .como {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--e4) clamp(36px, 7vw, 120px);
+  }
+
+  .como p {
+    max-width: 34rem;
+    font-size: var(--t-guia);
+  }
+
+  .como p + p {
+    margin-top: var(--e2);
+  }
+
+  @media (max-width: 820px) {
+    .como {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media print {
+    .como {
+      display: none;
+    }
+  }
+</style>
+
+<style is:global>
+  @media print {
+    @page {
+      margin: 14mm;
+    }
+
+    .topo,
+    .pular,
+    body > footer {
+      display: none !important;
+    }
+
+    .secao {
+      padding: 0 !important;
+      background: none !important;
+    }
+
+    h1 {
+      font-size: 24pt !important;
+    }
+  }
+</style>

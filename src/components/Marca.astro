@@ -1,0 +1,25 @@
+---
+// O traçado entra uma vez por página, no topo. O rodapé reaproveita com <use>.
+import svg from '../assets/marca/n3-horizontal-verde.svg?raw';
+
+interface Props {
+  definir?: boolean;
+}
+const { definir = false } = Astro.props;
+const desenho = svg
+  .replace(/^[\s\S]*?<svg[^>]*>/, '')
+  .replace(/<\/svg>\s*$/, '')
+  .replaceAll(/fill="#[0-9a-f]+"/gi, 'fill="currentColor"');
+---
+
+<svg viewBox="0 0 4080 892" aria-hidden="true" focusable="false">
+  {definir ? <g id="marca-n3" set:html={desenho} /> : <use href="#marca-n3" />}
+</svg>
+
+<style>
+  svg {
+    display: block;
+    width: auto;
+    height: 100%;
+  }
+</style>

@@ -1,0 +1,153 @@
+---
+// Formulário comum do navegador: envia sem JavaScript. Os erros voltam da rota /corretores/enviar, com o que a pessoa já escreveu.
+import { ARMADILHA, CONSENTIMENTO, type CampoDoCadastro, type Erros, type Valores } from '../../lib/cadastro.ts';
+import Botao from '../Botao.astro';
+
+interface Props {
+  valores?: Valores;
+  erros?: Erros;
+}
+const { valores = {}, erros = {} } = Astro.props;
+
+const campos: { id: Exclude<CampoDoCadastro, 'consentimento'>; rotulo: string; ajuda?: string; atributos: Record<string, string | boolean> }[] = [
+  { id: 'nome', rotulo: 'Seu nome', atributos: { autocomplete: 'name', required: true, maxlength: '60' } },
+  { id: 'creci', rotulo: 'CRECI', ajuda: 'Como 12345-F.', atributos: { required: true, maxlength: '25' } },
+  {
+    id: 'imobiliaria',
+    rotulo: 'Imobiliária',
+    ajuda: 'Se você é autônomo, deixe em branco.',
+    atributos: { autocomplete: 'organization', maxlength: '80' },
+  },
+  { id: 'whatsapp', rotulo: 'WhatsApp com DDD', atributos: { type: 'tel', autocomplete: 'tel-national', required: true, maxlength: '25' } },
+];
+const quantos = Object.keys(erros).length;
+const descreve = (id: CampoDoCadastro, ajuda?: string) =>
+  [ajuda && `${id}-ajuda`, erros[id] && `${id}-erro`].filter(Boolean).join(' ') || undefined;
+---
+
+<form method="post" action="/corretores/enviar">
+  {
+    quantos > 0 && (
+      <p class="resumo" role="alert">
+        {quantos === 1 ? 'Falta corrigir um campo.' : `Falta corrigir ${quantos} campos.`}
+      </p>
+    )
+  }
+  {
+    campos.map((c) => (
+      <div class="campo">
+        <label for={c.id}>{c.rotulo}</label>
+        {c.ajuda && <p id={`${c.id}-ajuda`}>{c.ajuda}</p>}
+        <input
+          id={c.id}
+          name={c.id}
+          value={valores[c.id]}
+          aria-invalid={erros[c.id] ? 'true' : undefined}
+          aria-describedby={descreve(c.id, c.ajuda)}
+          {...c.atributos}
+        />
+        {erros[c.id] && (
+          <p class="erro" id={`${c.id}-erro`}>
+            {erros[c.id]}
+          </p>
+        )}
+      </div>
+    ))
+  }
+  <div class="armadilha" aria-hidden="true">
+    <label for={ARMADILHA}>Não preencha este campo</label>
+    <input id={ARMADILHA} name={ARMADILHA} tabindex="-1" autocomplete="off" />
+  </div>
+  <div class="campo">
+    <label class="marcar">
+      <input
+        type="checkbox"
+        name="consentimento"
+        value="sim"
+        required
+        checked={valores.consentimento === 'sim'}
+        aria-invalid={erros.consentimento ? 'true' : undefined}
+        aria-describedby={descreve('consentimento')}
+      />
+      <span>{CONSENTIMENTO}</span>
+    </label>
+    {erros.consentimento && <p class="erro" id="consentimento-erro">{erros.consentimento}</p>}
+  </div>
+  <Botao type="submit">Enviar e abrir o WhatsApp</Botao>
+  <p class="nota">
+    O WhatsApp abre com a mensagem pronta. Envie para concluir. <a href="/privacidade">Como usamos os seus dados</a>
+  </p>
+</form>
+
+<style>
+  form {
+    display: grid;
+    justify-items: start;
+    gap: var(--e3);
+    max-width: 34rem;
+  }
+
+  .campo {
+    width: 100%;
+  }
+
+  label {
+    font-weight: 600;
+  }
+
+  .campo p,
+  .nota {
+    color: var(--secundario);
+    font-size: var(--t-nota);
+  }
+
+  .campo input:not([type='checkbox']) {
+    width: 100%;
+    min-height: 54px;
+    margin-top: var(--e1);
+    padding: 0 14px;
+    border: 1px solid var(--secundario);
+    border-radius: var(--raio);
+    background: var(--papel);
+    color: var(--verde);
+    font: inherit;
+  }
+
+  .campo input[aria-invalid] {
+    border-width: 2px;
+    border-color: var(--texto);
+  }
+
+  .campo .erro,
+  .resumo {
+    margin-top: var(--e1);
+    color: var(--texto);
+    font-weight: 600;
+  }
+
+  .resumo {
+    margin: 0;
+    padding-left: var(--e2);
+    border-left: 4px solid var(--destaque);
+  }
+
+  .marcar {
+    display: grid;
+    grid-template-columns: 24px 1fr;
+    gap: 14px;
+    font-weight: 400;
+    cursor: pointer;
+  }
+
+  .marcar input {
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    accent-color: var(--verde);
+  }
+
+  .armadilha {
+    position: absolute;
+    left: -10000px;
+  }
+</style>

@@ -1,0 +1,129 @@
+@import './tokens.css';
+
+/* A fonte do aparelho com a largura média da Alegreya Sans 300, medida nos títulos do site: evita salto
+   quando ela chega. Arial no computador e no iPhone, Liberation no Linux, Roboto no Android. */
+@font-face {
+  font-family: 'Reserva Arial';
+  size-adjust: 84.3%;
+  ascent-override: 106.7%;
+  descent-override: 35.6%;
+  line-gap-override: 0%;
+  src: local('Arial'), local('Liberation Sans');
+}
+
+@font-face {
+  font-family: 'Reserva Roboto';
+  size-adjust: 84.8%;
+  ascent-override: 106.1%;
+  descent-override: 35.4%;
+  line-gap-override: 0%;
+  src: local('Roboto');
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--altura-topo) + var(--e2));
+}
+
+body {
+  background: var(--fundo);
+  color: var(--texto);
+  font: 400 var(--t-corpo) / 1.6 var(--fonte-texto);
+  -webkit-font-smoothing: antialiased;
+}
+
+[data-hora] {
+  --linha: color-mix(in srgb, var(--texto) 24%, transparent);
+  background: var(--fundo);
+  color: var(--texto);
+}
+
+h1,
+h2,
+h3,
+.numero {
+  font-family: var(--fonte-titulo);
+  font-weight: 300;
+  font-variant-numeric: lining-nums;
+  line-height: 1;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--t-abertura);
+}
+
+h2 {
+  max-width: 15em;
+  font-size: var(--t-titulo);
+}
+
+h3 {
+  font-size: var(--t-item);
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.25em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--texto);
+  outline-offset: 4px;
+}
+
+.secao {
+  padding: var(--e6) var(--margem);
+}
+
+.guia {
+  max-width: 39rem;
+  margin-top: var(--e3);
+  font-size: var(--t-guia);
+}
+
+.pular {
+  position: absolute;
+  z-index: 100;
+  top: 0;
+  left: 0;
+  padding: 14px 20px;
+  background: var(--noite);
+  color: var(--papel);
+  transform: translateY(-110%);
+}
+
+.pular:focus {
+  outline-color: var(--papel);
+  outline-offset: -6px;
+  transform: none;
+}
+
+@media (max-width: 820px) {
+  :root {
+    --altura-topo: 64px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

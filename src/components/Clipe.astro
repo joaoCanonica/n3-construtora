@@ -1,0 +1,135 @@
+---
+// Foto da obra e, se houver, o clipe por cima. A foto fica sempre: o clipe só baixa quando vai tocar.
+import { midia } from '../lib/midia.ts';
+import Foto from './Foto.astro';
+
+interface Props {
+  titulo: string;
+  imagem: string;
+  video?: string | undefined;
+  sizes: string;
+  larguras?: number[];
+}
+const { titulo, imagem, video, sizes, larguras = [330, 480] } = Astro.props;
+// midia() quebra o build se o clipe não puder ser publicado.
+const src = video && midia(video).arquivo.replace(/^public/, '');
+---
+
+<div class="quadro">
+  <Foto arquivo={imagem} sizes={sizes} larguras={larguras} />
+  {
+    src && (
+      <>
+        <video src={src} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" />
+        <button type="button" aria-pressed="false" aria-label={`Ver o clipe: ${titulo}`} hidden>
+          <span>Ver o clipe</span>
+        </button>
+      </>
+    )
+  }
+</div>
+
+<style>
+  .quadro {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+  }
+
+  .quadro :global(figure),
+  .quadro :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* A foto fica sempre atrás: o clipe só cobre quando já está rodando. */
+  video,
+  button {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  video {
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .rodando video {
+    opacity: 1;
+  }
+
+  button {
+    display: flex;
+    align-items: flex-end;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--papel);
+    font: 600 var(--t-nota) / 1.2 var(--fonte-texto);
+    cursor: pointer;
+  }
+
+  button[hidden] {
+    display: none;
+  }
+
+  button:focus-visible {
+    outline: 2px solid var(--papel);
+    outline-offset: -6px;
+  }
+
+  button span {
+    padding: 0.7em 1em;
+    background: var(--noite);
+    transition: opacity 0.3s;
+  }
+
+  .rodando button span {
+    opacity: 0;
+  }
+</style>
+
+<script>
+  const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const comMouse = matchMedia('(hover: hover)').matches;
+  const economia = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData ?? false;
+
+  document.querySelectorAll<HTMLVideoElement>('.quadro video').forEach((video) => {
+    const quadro = video.closest<HTMLElement>('.quadro');
+    const botao = quadro?.querySelector('button');
+    if (!quadro || !botao) return;
+    botao.hidden = false;
+
+    const tocar = () => void video.play().catch(() => undefined); // sem permissão de tocar, a foto fica
+    const parar = () => video.pause();
+    video.addEventListener('playing', () => {
+      quadro.classList.add('rodando');
+      botao.setAttribute('aria-pressed', 'true');
+    });
+    video.addEventListener('pause', () => {
+      quadro.classList.remove('rodando');
+      botao.setAttribute('aria-pressed', 'false');
+    });
+
+    botao.addEventListener('click', () => (video.paused ? tocar() : parar()));
+    botao.addEventListener('blur', parar);
+    if (calmo) return; // movimento reduzido: só a pedido
+
+    botao.addEventListener('focus', () => {
+      if (botao.matches(':focus-visible')) tocar();
+    });
+    if (comMouse) {
+      quadro.addEventListener('mouseenter', tocar);
+      quadro.addEventListener('mouseleave', parar);
+    } else if (!economia) {
+      // No celular toca o que está no centro da tela, um por vez.
+      new IntersectionObserver(([e]) => (e?.isIntersecting ? tocar() : parar()), { rootMargin: '-40% -49%' }).observe(quadro);
+    }
+  });
+</script>

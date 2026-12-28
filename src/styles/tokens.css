@@ -1,0 +1,93 @@
+/* Único arquivo do site com valor de cor. testes/visual.test.ts confere isso e o contraste. */
+:root {
+  --verde: #14302A;
+  --ouro: #C9A867;
+  --ouro-texto: #7A5F2C;
+  --noite: #0D221D;
+  --papel: #F3F2ED;
+  --manha: #D9DFDC;
+  --dia: #EFEBE0;
+  --tarde: #D9AE86;
+  --apoio: #47605A;
+
+  --fonte-titulo: var(--fonte-alegreya), sans-serif;
+  --fonte-texto: var(--fonte-red-hat), system-ui, sans-serif;
+
+  --t-abertura: clamp(3.4rem, 1.9rem + 6vw, 7.8rem);
+  --t-titulo: clamp(2.7rem, 1.8rem + 3.7vw, 5.2rem);
+  --t-numero: clamp(3.4rem, 2.4rem + 3.8vw, 6rem);
+  --t-item: clamp(1.625rem, 1.5rem + 0.5vw, 2rem);
+  --t-guia: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --t-corpo: 1.0625rem;
+  --t-nota: 0.9375rem;
+
+  --e1: 0.5rem;
+  --e2: 1rem;
+  --e3: 1.5rem;
+  --e4: 2.5rem;
+  --e5: 3.5rem;
+  --e6: clamp(5.25rem, 3.5rem + 7vw, 9.5rem);
+  --margem: clamp(20px, 5vw, 84px);
+
+  --alvo: 48px;
+  --raio: 3px;
+  --altura-topo: 72px;
+}
+
+/* A hora do dia define a cor da seção. Na manhã, ouro-texto dá 4,44 de contraste: o destaque é apoio. */
+:root,
+[data-hora='manha'] {
+  --fundo: var(--manha);
+  --texto: var(--verde);
+  --secundario: var(--apoio);
+  --destaque: var(--apoio);
+  --botao-fundo: var(--verde);
+  --botao-texto: var(--papel);
+}
+
+[data-hora='dia'] {
+  --fundo: var(--dia);
+  --texto: var(--verde);
+  --secundario: var(--apoio);
+  --destaque: var(--ouro-texto);
+  --botao-fundo: var(--verde);
+  --botao-texto: var(--papel);
+}
+
+/* No fim de tarde o fundo é mais escuro: apoio e ouro-texto não passam em AA. */
+[data-hora='tarde'] {
+  --fundo: var(--tarde);
+  --texto: var(--noite);
+  --secundario: var(--verde);
+  --destaque: var(--verde);
+  --botao-fundo: var(--noite);
+  --botao-texto: var(--papel);
+}
+
+[data-hora='noite'] {
+  --fundo: var(--noite);
+  --texto: var(--papel);
+  --secundario: var(--manha);
+  --destaque: var(--ouro);
+  --botao-fundo: var(--ouro);
+  --botao-texto: var(--noite);
+}
+
+/* Fora do relógio: a conta (papel) e o corretor (ouro). */
+[data-hora='papel'] {
+  --fundo: var(--papel);
+  --texto: var(--verde);
+  --secundario: var(--apoio);
+  --destaque: var(--ouro-texto);
+  --botao-fundo: var(--verde);
+  --botao-texto: var(--papel);
+}
+
+[data-hora='ouro'] {
+  --fundo: var(--ouro);
+  --texto: var(--noite);
+  --secundario: var(--verde);
+  --destaque: var(--verde);
+  --botao-fundo: var(--noite);
+  --botao-texto: var(--papel);
+}

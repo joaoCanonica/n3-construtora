@@ -1,0 +1,61 @@
+---
+// Só em dev: Base.astro não inclui esta faixa no build.
+import { dados } from '../config/dados.ts';
+import { manifesto } from '../lib/midia.ts';
+import { reunir } from '../lib/pendencias.ts';
+
+const pendencias = reunir({ ...dados, midia: manifesto });
+const bloqueantes = pendencias.filter((p) => p.s === 'bloqueante').length;
+---
+
+{
+  pendencias.length > 0 && (
+    <details class="pendencias">
+      <summary>
+        {bloqueantes} bloqueantes e {pendencias.length - bloqueantes} avisos
+      </summary>
+      <ul>
+        {pendencias.map((p) => (
+          <li>
+            <strong>
+              {p.s}: {p.onde}
+            </strong>
+            <span>{p.motivo}</span>
+          </li>
+        ))}
+      </ul>
+    </details>
+  )
+}
+
+<style>
+  .pendencias {
+    background: var(--ouro);
+    color: var(--noite);
+    font-size: var(--t-nota);
+  }
+
+  summary {
+    padding: 12px var(--margem);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  summary:focus-visible {
+    outline-offset: -4px;
+  }
+
+  ul {
+    padding: 0 var(--margem) 20px;
+    list-style: none;
+  }
+
+  li {
+    padding: 10px 0;
+    border-top: 1px solid currentColor;
+  }
+
+  span {
+    display: block;
+  }
+</style>

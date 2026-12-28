@@ -1,0 +1,640 @@
+---
+// Sem unidades, mostra só o convite para consultar: nunca simula ocupação.
+// Sem JS, cada janela é um link para a ficha da unidade (:target). Com JS, a ficha troca sem rolar a página.
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { publico } from '../../config/campo.ts';
+import type { Fachada } from '../../config/fachadas.ts';
+import { linkWhatsApp } from '../../lib/contato.ts';
+import { faixasDeArea, metros, montarEspelho, SITUACAO, type Unidade } from '../../lib/espelho.ts';
+import { formatar } from '../../lib/formato.ts';
+import { AVISO_RENDER, midia } from '../../lib/midia.ts';
+import Botao from '../Botao.astro';
+import Foto from '../Foto.astro';
+import Registro from './Registro.astro';
+
+interface Props {
+  dados: CollectionEntry<'empreendimentos'>['data'];
+  fachada: Fachada;
+  unidades: Unidade[];
+}
+const { dados, fachada, unidades } = Astro.props;
+
+const arquivos = import.meta.glob<{ default: ImageMetadata }>('/src/assets/**/fachada-*.webp');
+const carregar = arquivos[`/${fachada.arquivo}`];
+if (!carregar) throw new Error(`Fachada não encontrada: ${fachada.arquivo}`);
+const imagem = await getImage({ src: (await carregar()).default, widths: [960, 1440, 2200], format: 'webp', quality: 72 });
+const { alt } = midia(fachada.arquivo);
+
+const linhas = montarEspelho(unidades, fachada.janelas);
+const naFrente = linhas.filter((l) => l.janela);
+const atras = linhas.filter((l) => !l.janela);
+const andares = [...new Set(linhas.map((l) => l.andar))];
+const areas = faixasDeArea(linhas);
+const plantas = dados.plantas.map(publico).filter((p) => p !== null);
+
+// Só o corpo do prédio, para a janela ter tamanho de toque no celular.
+const corte = { x: 340, y: 205, w: 760, h: 415 };
+const { w: bw, h: bh } = fachada.base;
+const pc = (n: number) => `${(n * 100).toFixed(3)}%`;
+const total = publico(dados.unidades);
+---
+
+<div class="espelho" data-total={linhas.length}>
+  {
+    linhas.length > 0 && (
+      <form class="filtros" hidden>
+        <label>
+          Andar
+          <select name="andar">
+            <option value="">Todos</option>
+            {andares.map((a) => (
+              <option value={a}>{a}º andar</option>
+            ))}
+          </select>
+        </label>
+        {areas.length > 0 && (
+          <label>
+            Metragem
+            <select name="area">
+              <option value="">Todas</option>
+              {areas.map((a) => (
+                <option value={a}>{a} m² ou mais</option>
+              ))}
+            </select>
+          </label>
+        )}
+        <p class="contagem" role="status" />
+      </form>
+    )
+  }
+
+  <div class:list={['palco', { vazio: !linhas.length }]}>
+    <div class="vistas">
+      <figure>
+        <div class="recorte" style={`aspect-ratio:${corte.w}/${corte.h}`}>
+          <div
+            class="quadro"
+            style={`width:${pc(bw / corte.w)};left:${pc(-corte.x / corte.w)};top:${pc(-corte.y / corte.h)};aspect-ratio:${bw}/${bh}`}
+          >
+            <img src={imagem.src} srcset={imagem.srcSet.attribute} sizes="(max-width: 820px) 190vw, 110vw" alt={alt} width={bw} height={bh} loading="lazy" decoding="async" />
+            {
+              naFrente.map((l) => (
+                <a
+                  href={`#${l.ancora}`}
+                  class:list={['janela', l.situacao]}
+                  data-unidade={l.ancora}
+                  aria-label={`${l.descricao}. Na fachada: ${l.janela!.nome}`}
+                  style={`left:${pc(l.janela!.x / bw)};top:${pc(l.janela!.y / bh)};width:${pc(l.janela!.w / bw)};height:${pc(l.janela!.h / bh)}`}
+                >
+                  <span>{l.codigo}</span>
+                </a>
+              ))
+            }
+          </div>
+        </div>
+        <figcaption>
+          {AVISO_RENDER}. Render da N3, com ajuste noturno da WAXLO.
+          {linhas.length === 0 && ' As janelas acesas não indicam unidade disponível.'}
+        </figcaption>
+      </figure>
+
+      {
+        linhas.length > 0 && (
+          <ul class="chave" aria-label="Como ler a fachada">
+            {Object.entries(SITUACAO).map(([id, s]) => (
+              <li>
+                <span class={`amostra ${id}`} />
+                Janela {s.janela}: {s.nome.toLowerCase()}
+              </li>
+            ))}
+          </ul>
+        )
+      }
+
+      {
+        atras.length > 0 && (
+          <div class="atras">
+            <h3>Fundos e laterais</h3>
+            <p>Esquema por andar. A posição exata está na planta do pavimento.</p>
+            {andares
+              .filter((a) => atras.some((l) => l.andar === a))
+              .map((a) => (
+                <div class="andar">
+                  <p>{a}º andar</p>
+                  <ul>
+                    {atras
+                      .filter((l) => l.andar === a)
+                      .map((l) => (
+                        <li>
+                          <a href={`#${l.ancora}`} class={l.situacao} data-unidade={l.ancora} aria-label={`${l.codigo} ${l.situacaoNome}, ${l.andar}º andar, ${metros(l.area)}`}>
+                            <span>{l.codigo}</span>{' '}
+                            <small>{l.situacaoNome}</small>
+                          </a>
+                        </li>
+                      ))}
+                  </ul>
+                </div>
+              ))}
+          </div>
+        )
+      }
+    </div>
+
+    <div class="lado">
+      {
+        linhas.length === 0 ? (
+          <div class="convite">
+            <h3>Consulte as unidades disponíveis</h3>
+            <p>{total ? `São ${total} lofts. ` : ''}A N3 responde pelo WhatsApp com a planta, a metragem e a situação de cada um.</p>
+            <Botao href={linkWhatsApp({ tipo: 'empreendimento', nome: dados.nome })}>Consultar no WhatsApp</Botao>
+          </div>
+        ) : (
+          <p class="dica">Toque em uma janela para ver andar, área, planta e situação.</p>
+        )
+      }
+      <div class="fichas" aria-live="polite">
+        {
+          linhas.map((l) => {
+            const planta = plantas.find((p) => p.id === l.plantaId);
+            return (
+              <article id={l.ancora} class="ficha" tabindex="-1" aria-label={`Unidade ${l.codigo}`}>
+                <h3>Unidade {l.codigo}</h3>
+                <p class={`situacao ${l.situacao}`}>{l.situacaoNome}</p>
+                <dl>
+                  <div><dt>Final</dt><dd>{l.final}</dd></div>
+                  <div><dt>Andar</dt><dd>{l.andar}º</dd></div>
+                  <div><dt>Área</dt><dd>{metros(l.area)}</dd></div>
+                  <div><dt>Vista</dt><dd>{l.vista}</dd></div>
+                  {l.sol && <div><dt>Sol</dt><dd>{l.sol}</dd></div>}
+                  {l.preco && l.situacao === 'disponivel' && <div><dt>Valor</dt><dd>{formatar(l.preco, 'moeda')}</dd></div>}
+                </dl>
+                {planta && <Foto arquivo={planta.arquivo} sizes="180px" larguras={[180, 360]} />}
+                {l.situacao !== 'vendida' && (
+                  <Botao href={linkWhatsApp({ tipo: 'unidade', empreendimento: dados.nome, codigo: l.codigo })}>
+                    Perguntar sobre esta unidade
+                  </Botao>
+                )}
+              </article>
+            );
+          })
+        }
+      </div>
+      <Registro dados={dados} />
+    </div>
+  </div>
+
+  {
+    linhas.length > 0 && (
+      <div class="rolo" tabindex="0" role="region" aria-label="Tabela de unidades">
+        <table>
+          <caption>Todas as unidades, em tabela</caption>
+          <thead>
+            <tr>
+              <th scope="col">Unidade</th>
+              <th scope="col">Situação</th>
+              <th scope="col">Andar</th>
+              <th scope="col">Área</th>
+              <th scope="col">Vista</th>
+            </tr>
+          </thead>
+          <tbody>
+            {linhas.map((l) => (
+              <tr data-linha={l.ancora} data-andar={l.andar} data-area={l.area}>
+                <th scope="row">
+                  <a href={`#${l.ancora}`} data-unidade={l.ancora}>
+                    {l.codigo}
+                  </a>
+                </th>
+                <td>{l.situacaoNome}</td>
+                <td>{l.andar}º</td>
+                <td>{metros(l.area)}</td>
+                <td>{l.vista}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )
+  }
+</div>
+
+<style>
+  .espelho {
+    margin-top: var(--e4);
+  }
+
+  .filtros {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--e2) var(--e3);
+    margin-bottom: var(--e3);
+  }
+
+  .filtros[hidden] {
+    display: none;
+  }
+
+  label {
+    display: grid;
+    gap: 4px;
+    font-weight: 500;
+  }
+
+  select {
+    min-width: 10rem;
+    min-height: var(--alvo);
+    padding: 0 0.75rem;
+    border: 1px solid var(--secundario);
+    border-radius: var(--raio);
+    background: var(--fundo);
+    color: var(--texto);
+    font: inherit;
+  }
+
+  .contagem {
+    min-height: var(--alvo);
+    align-content: center;
+  }
+
+  .palco {
+    display: grid;
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(28px, 4vw, 64px);
+  }
+
+  .vistas > figure {
+    margin-left: calc(var(--margem) * -1);
+  }
+
+  .recorte {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .quadro {
+    position: absolute;
+  }
+
+  .quadro img {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+  }
+
+  figcaption {
+    margin: var(--e1) 0 0 var(--margem);
+    color: var(--secundario);
+    font-size: var(--t-nota);
+  }
+
+  .janela {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    color: var(--noite);
+    font-size: clamp(0.6875rem, 0.5rem + 0.5vw, 0.9375rem);
+    font-weight: 700;
+    line-height: 1;
+    text-decoration: none;
+    transition: background-color 0.35s;
+  }
+
+  /* Área de toque maior que a janela, sem encostar na vizinha. */
+  .janela::before {
+    position: absolute;
+    inset: -14px -7px;
+    content: '';
+  }
+
+  .janela.reservada,
+  .amostra.reservada {
+    background: color-mix(in srgb, var(--noite) 66%, transparent);
+  }
+
+  .janela.vendida,
+  .amostra.vendida {
+    background: color-mix(in srgb, var(--noite) 92%, transparent);
+  }
+
+  .janela.reservada,
+  .janela.vendida {
+    color: var(--papel);
+  }
+
+  .janela:hover,
+  .janela[aria-current] {
+    box-shadow: 0 0 0 3px var(--papel);
+  }
+
+  .janela:focus-visible {
+    outline: 3px solid var(--papel);
+    outline-offset: 3px;
+  }
+
+  /* Fora do filtro: sem número e sem clique. A luz não muda, porque a luz é a situação. */
+  .fora {
+    pointer-events: none;
+  }
+
+  .fora span,
+  .fora small {
+    opacity: 0;
+  }
+
+  .chave {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e1) var(--e3);
+    margin-top: var(--e2);
+    padding: 0;
+    list-style: none;
+    font-size: var(--t-nota);
+  }
+
+  .chave li {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+  }
+
+  .amostra {
+    width: 26px;
+    height: 18px;
+    outline: 1px solid var(--ouro);
+  }
+
+  .amostra.disponivel {
+    background: var(--ouro);
+  }
+
+  .amostra.reservada {
+    background: color-mix(in srgb, var(--noite) 60%, var(--ouro));
+  }
+
+  .atras {
+    margin-top: var(--e4);
+  }
+
+  .atras > p {
+    margin-top: 4px;
+    color: var(--secundario);
+    font-size: var(--t-nota);
+  }
+
+  .andar {
+    display: grid;
+    grid-template-columns: 6rem 1fr;
+    align-items: center;
+    padding: var(--e2) 0;
+    border-bottom: 1px solid var(--linha);
+  }
+
+  .andar ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e1);
+    padding: 0;
+    list-style: none;
+  }
+
+  .andar a {
+    display: grid;
+    align-content: center;
+    min-width: 6.5rem;
+    min-height: 56px;
+    padding: 6px 12px;
+    border: 1px solid var(--ouro);
+    font-weight: 600;
+    line-height: 1.25;
+    text-decoration: none;
+  }
+
+  .andar small {
+    font-size: var(--t-nota);
+    font-weight: 400;
+  }
+
+  .andar a.disponivel {
+    background: var(--ouro);
+    color: var(--noite);
+  }
+
+  .andar a.reservada {
+    background: color-mix(in srgb, var(--noite) 72%, var(--ouro));
+  }
+
+  .andar a[aria-current] {
+    outline: 3px solid var(--papel);
+  }
+
+  .lado {
+    position: sticky;
+    top: calc(var(--altura-topo) + var(--e2));
+    display: grid;
+    gap: var(--e3);
+  }
+
+  .convite p {
+    margin: var(--e2) 0 var(--e3);
+  }
+
+  .dica {
+    font-size: var(--t-guia);
+  }
+
+  .espelho.escolhida .dica {
+    display: none;
+  }
+
+  .ficha {
+    display: none;
+    scroll-margin-top: calc(var(--altura-topo) + var(--e2));
+  }
+
+  .ficha.aberta,
+  .espelho:not(.pronto) .ficha:target {
+    display: block;
+  }
+
+  .ficha:focus {
+    outline: none;
+  }
+
+  .ficha h3 {
+    font-size: clamp(2rem, 1.6rem + 1.4vw, 3rem);
+  }
+
+  .situacao {
+    margin-top: 6px;
+    font-weight: 600;
+  }
+
+  .situacao.disponivel {
+    color: var(--destaque);
+  }
+
+  dl {
+    margin: var(--e2) 0;
+    border-top: 1px solid var(--linha);
+  }
+
+  dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--e2);
+    padding: 9px 0;
+    border-bottom: 1px solid var(--linha);
+  }
+
+  dd {
+    font-weight: 600;
+  }
+
+  .ficha :global(figure) {
+    margin: var(--e2) 0;
+  }
+
+  .ficha :global(img) {
+    width: auto;
+    height: 220px;
+  }
+
+  .rolo {
+    margin-top: var(--e5);
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  caption {
+    padding-bottom: var(--e2);
+    font: 300 var(--t-item) / 1.1 var(--fonte-titulo);
+    text-align: left;
+  }
+
+  th,
+  td {
+    padding: 6px 16px 6px 0;
+    border-bottom: 1px solid var(--linha);
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  thead th {
+    font-weight: 500;
+    color: var(--secundario);
+  }
+
+  tbody a {
+    display: inline-block;
+    min-width: var(--alvo);
+    padding: 8px 0;
+  }
+
+  @media (max-width: 820px) {
+    .palco {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .vistas > figure {
+      margin-right: calc(var(--margem) * -1);
+    }
+
+    .lado {
+      position: static;
+    }
+
+    .andar {
+      grid-template-columns: 1fr;
+      gap: var(--e1);
+    }
+
+    th,
+    td {
+      padding-right: 14px;
+      font-size: var(--t-nota);
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.espelho').forEach((espelho) => {
+    const fichas = [...espelho.querySelectorAll<HTMLElement>('.ficha')];
+    if (!fichas.length) return;
+    const links = [...espelho.querySelectorAll<HTMLAnchorElement>('[data-unidade]')];
+    const linhas = [...espelho.querySelectorAll<HTMLElement>('[data-linha]')];
+    const filtros = espelho.querySelector<HTMLFormElement>('.filtros');
+    const contagem = espelho.querySelector('.contagem');
+    const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    espelho.classList.add('pronto');
+
+    const escolher = (id: string | null) => {
+      const ficha = fichas.find((f) => f.id === id);
+      fichas.forEach((f) => f.classList.toggle('aberta', f === ficha));
+      espelho.classList.toggle('escolhida', Boolean(ficha));
+      for (const l of links) {
+        if (ficha && l.dataset['unidade'] === ficha.id) l.setAttribute('aria-current', 'true');
+        else l.removeAttribute('aria-current');
+      }
+      return ficha;
+    };
+    /** Leva a tela até a ficha só quando ela ficou fora de vista. */
+    const mostrar = (ficha: HTMLElement) => {
+      const r = ficha.getBoundingClientRect();
+      if (r.top < 0 || r.top > innerHeight * 0.6) ficha.scrollIntoView({ behavior: calmo ? 'instant' : 'smooth', block: 'start' });
+    };
+
+    for (const l of links) {
+      l.addEventListener('click', (e) => {
+        e.preventDefault();
+        const ficha = escolher(l.dataset['unidade'] ?? null);
+        if (!ficha) return;
+        history.replaceState(null, '', `#${ficha.id}`);
+        ficha.focus({ preventScroll: true });
+        mostrar(ficha);
+      });
+    }
+
+    const filtrar = () => {
+      if (!filtros) return;
+      const dados = new FormData(filtros);
+      const andar = dados.get('andar');
+      const area = Number(dados.get('area') ?? 0);
+      const dentro = new Set<string>();
+      for (const l of linhas) {
+        const ok = (!andar || l.dataset['andar'] === andar) && Number(l.dataset['area']) >= area;
+        l.hidden = !ok;
+        if (ok) dentro.add(l.dataset['linha'] ?? '');
+      }
+      for (const l of links) {
+        const fora = !dentro.has(l.dataset['unidade'] ?? '');
+        l.classList.toggle('fora', fora);
+        l.inert = fora;
+      }
+      const aberta = fichas.find((f) => f.classList.contains('aberta'));
+      if (aberta && !dentro.has(aberta.id)) escolher(null);
+      if (contagem) contagem.textContent = dentro.size === 1 ? '1 unidade' : `${dentro.size || 'Nenhuma'} unidade${dentro.size ? 's' : ''}`;
+    };
+    if (filtros) {
+      filtros.hidden = false;
+      filtros.addEventListener('change', filtrar);
+      filtros.addEventListener('submit', (e) => e.preventDefault());
+      filtrar();
+    }
+
+    const daUrl = () => {
+      const ficha = escolher(location.hash.slice(1));
+      if (ficha) mostrar(ficha);
+    };
+    if (location.hash) daUrl();
+    addEventListener('hashchange', daUrl);
+  });
+</script>

@@ -1,0 +1,63 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = { href?: string; variante?: 'cheio' | 'texto' } & Omit<HTMLAttributes<'a'>, 'href'> &
+  Pick<HTMLAttributes<'button'>, 'type' | 'disabled'>;
+
+const { href, variante = 'cheio', class: classe, type = 'button', disabled, ...resto } = Astro.props;
+---
+
+{
+  href ? (
+    <a href={href} class:list={['botao', variante, classe]} {...resto}>
+      <slot />
+    </a>
+  ) : (
+    <button type={type} disabled={disabled} class:list={['botao', variante, classe]} {...resto as HTMLAttributes<'button'>}>
+      <slot />
+    </button>
+  )
+}
+
+<style>
+  .botao {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--alvo);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: 600 1rem/1.25 var(--fonte-texto);
+    cursor: pointer;
+  }
+
+  .cheio {
+    padding: 0.7em 1.35em;
+    border-radius: var(--raio);
+    background: var(--botao-fundo);
+    color: var(--botao-texto);
+    text-decoration: none;
+    transition: background-color 0.25s;
+  }
+
+  .cheio:hover {
+    background: color-mix(in srgb, var(--botao-fundo) 86%, var(--papel));
+  }
+
+  .texto {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.35em;
+  }
+
+  .texto:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  .botao:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+</style>

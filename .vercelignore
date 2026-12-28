@@ -1,2 +1,9 @@
-docs/
-prototipo/
+# Só a raiz: a barra inicial evita excluir src/assets.
+/docs/
+/prototipo/
+/n3-repo-kit/
+/assets/
+/videos/
+/n3-prototipo.html
+/n3-logo-comparacao.png
+/N3_*.md
