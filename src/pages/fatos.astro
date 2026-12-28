@@ -8,7 +8,7 @@ import { doPredio } from '../lib/dados-estruturados.ts';
 import { FATOS_EM, gruposDeFatos, situacaoDe } from '../lib/fatos.ts';
 import { dataPorExtenso } from '../lib/formato.ts';
 
-// O Casablanca e o Cartier têm página própria. O Merlot só aparece aqui.
+// O Casablanca tem página própria. O Merlot só aparece aqui.
 const merlot = empreendimentos.find((e) => e.id === 'merlot');
 const situacao = merlot && situacaoDe(merlot);
 const nos = merlot && situacao ? [doPredio(merlot, situacao.resposta, Astro.site)] : [];

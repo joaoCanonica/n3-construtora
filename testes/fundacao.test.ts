@@ -69,11 +69,6 @@ describe('pendências', () => {
       'privacidade.guarda',
       'casablanca.registroIncorporacao',
       'casablanca.cartorio',
-      'cartier.situacao',
-      'cartier.unidades',
-      'cartier.registroIncorporacao',
-      'cartier.cartorio',
-      'cartier.previsaoEntrega',
     ]);
   });
 });

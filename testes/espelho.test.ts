@@ -6,6 +6,7 @@ import { unidade } from '../src/config/esquema.ts';
 import { fachadas } from '../src/config/fachadas.ts';
 import { unidades } from '../src/config/unidades.ts';
 import { conferirUnidades, faixasDeArea, montarEspelho } from '../src/lib/espelho.ts';
+import { guardados } from '../src/config/guardados.ts';
 import { temBloqueante } from '../src/lib/pendencias.ts';
 import { unidadesExemplo } from '../src/sistema/unidades-exemplo.ts';
 
@@ -49,7 +50,7 @@ describe('espelho', () => {
   });
 });
 
-it('Cartier fica com noindex enquanto houver bloqueante', () => {
-  expect(temBloqueante(empreendimentos.find((e) => e.id === 'cartier'))).toBe(true);
+it('prédio com bloqueante fica com noindex, prédio sem bloqueante não', () => {
+  expect(temBloqueante(guardados.find((e) => e.id === 'cartier'))).toBe(true);
   expect(temBloqueante(empreendimentos.find((e) => e.id === 'merlot'))).toBe(false);
 });

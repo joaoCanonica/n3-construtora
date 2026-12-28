@@ -2,7 +2,6 @@ import { publico } from '../config/campo.ts';
 import { empreendimentos } from '../config/empreendimentos.ts';
 import { empresa } from '../config/empresa.ts';
 import { dataPorExtenso, type Hora } from './formato.ts';
-import { temBloqueante } from './pendencias.ts';
 
 export type Pagina = {
   /** Nome curto, para a trilha. */
@@ -23,7 +22,6 @@ const predio = (id: string) => {
   return e;
 };
 const c = predio('casablanca');
-const cartier = predio('cartier');
 const cidade = publico(c.cidade);
 const previsao = publico(c.previsaoEntrega);
 const emObra = publico(c.situacao) === 'em-obra' ? 'em obra' : null;
@@ -52,15 +50,6 @@ export const paginas = {
     hora: 'manha',
     cartao: c.nome,
     fachada: DIA,
-  },
-  '/cartier': {
-    nome: cartier.nome,
-    titulo: `${cartier.nome}, ${publico(cartier.cidade)}`,
-    descricao: `${cartier.nome}, da N3 Construtora, no bairro ${publico(cartier.bairro)}, em ${publico(cartier.cidade)}.`,
-    hora: 'manha',
-    cartao: cartier.nome,
-    fachada: 'src/assets/cartier/fachada-lateral.webp',
-    semIndice: temBloqueante(cartier),
   },
   '/obra': {
     nome: 'A obra',

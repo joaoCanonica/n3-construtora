@@ -2,6 +2,8 @@ import { globSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { publico } from '../src/config/campo.ts';
 import { empreendimentos } from '../src/config/empreendimentos.ts';
+import { empreendimento } from '../src/config/esquema.ts';
+import { guardados } from '../src/config/guardados.ts';
 import { empresa } from '../src/config/empresa.ts';
 import { enderecoDoSite } from '../src/lib/ambiente.ts';
 import { daEmpresa, doPredio, emJson, perguntasFrequentes, trilha } from '../src/lib/dados-estruturados.ts';
@@ -38,8 +40,13 @@ describe('páginas', () => {
     expect(dePagina('/a-n3').titulo).toMatch(/Construtora em Tijucas/);
   });
 
-  it('o Cartier fica fora do sitemap enquanto faltar dado', () => {
-    expect(rotasPublicas).not.toContain('/cartier');
+  it('o que está guardado não aparece em lugar nenhum, mas continua válido', () => {
+    for (const g of guardados) {
+      expect(empreendimento.safeParse(g).success).toBe(true);
+      expect(empreendimentos.map((e) => e.id)).not.toContain(g.id);
+      expect(rotas).not.toContain(`/${g.id}`);
+      expect(situacaoDe(g)).toBeNull();
+    }
     expect(rotasPublicas).toContain('/casablanca');
   });
 });
@@ -52,8 +59,7 @@ describe('fatos', () => {
     expect(situacaoDe(predio('merlot'))?.resposta).toMatch(/^Sim\. .*entregue em setembro de 2024\.$/);
   });
 
-  it('nada sobre o Cartier antes da N3 confirmar', () => {
-    expect(situacaoDe(predio('cartier'))).toBeNull();
+  it('nada sobre o Cartier enquanto ele estiver guardado', () => {
     expect(todosOsFatos).not.toMatch(/Cartier|null|undefined/);
   });
 

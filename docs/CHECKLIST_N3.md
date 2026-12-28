@@ -41,4 +41,4 @@ O campo do site está vazio hoje. É o passo que mais ajuda.
 
 ## 5. Quando a N3 confirmar o Cartier
 
-- [ ] Preencher `src/config/empreendimentos.ts`. A página, o sitemap, `/fatos` e o `llms.txt` se atualizam sozinhos.
+- [ ] Seguir o passo a passo de `src/config/guardados.ts` para o Cartier entrar no site.

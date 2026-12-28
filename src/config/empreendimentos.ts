@@ -109,23 +109,4 @@ export const empreendimentos: EntradaEmpreendimento[] = [
       'Reel da N3 sobre o primeiro apê (V5 do mapa de mídia)',
     ),
   },
-  {
-    id: 'cartier',
-    nome: 'Residencial Cartier',
-    cidade: confirmado('Tijucas', INVESTIGACAO),
-    bairro: confirmado('Areias', INVESTIGACAO),
-    situacao: bloqueante(null, 'Anunciado como lançamento em 15/10/2026, mas o Google responde que foi entregue'),
-    unidades: bloqueante(null, FALTA_N3),
-    areaMin: aviso(31.3, PEDIDO),
-    areaMax: aviso(40.53, PEDIDO),
-    registroIncorporacao: bloqueante(null, `${FALTA_N3}. Exigido pela Lei 4.591/64, art. 32, § 3º`),
-    cartorio: bloqueante(null, `${FALTA_N3}. Exigido pela Lei 4.591/64, art. 32, § 3º`),
-    previsaoEntrega: bloqueante(null, 'Uma arte da N3 traz "SET 2027". Falta a confirmação'),
-    capa: 'src/assets/cartier/fachada-lateral.webp',
-    galeria: [
-      { arquivo: 'src/assets/cartier/fachada-frontal.webp', legenda: 'Fachada' },
-      { arquivo: 'src/assets/cartier/aerea.webp', legenda: 'Vista de cima' },
-    ],
-    localizacao: confirmado('Bairro Areias, em Tijucas.', INVESTIGACAO),
-  },
 ];

@@ -42,6 +42,7 @@ pnpm midia          atualiza media.manifest.json depois de pôr ou tirar arquivo
 ONDE FICA CADA COISA
 src/config/              todo dado publicado, cada um com valor, status e fonte. Ler sempre com publico() de src/config/campo.ts
 src/config/diario/       diário da obra: um arquivo .md por marco, na pasta do prédio. Marco novo = arquivo novo
+src/config/guardados.ts  prédio fora do lançamento, hoje o Cartier, com o passo a passo para voltar
 src/config/dados.ts      reúne o que a trava do build confere. Config nova entra aqui
 src/lib/contato.ts       única função que gera link de WhatsApp
 src/lib/midia.ts         única porta para texto alternativo e aviso de imagem ilustrativa

@@ -12,7 +12,7 @@ As capturas vão para `qa/`, fora do Git.
 
 | Item | Resultado |
 |---|---|
-| 12 páginas em 390, 768, 1440 e 1920 | sem rolagem lateral, sem erro de JS, sem link quebrado |
+| 11 páginas em 390, 768, 1440 e 1920 | sem rolagem lateral, sem erro de JS, sem link quebrado |
 | axe nas mesmas telas | nenhuma violação |
 | Seis horas da abertura, com 3D, nas quatro larguras | todas chegam e param no lugar certo |
 | Teclado em 390 e 1440 | tudo se alcança com Tab, foco visível e nunca atrás do topo |
@@ -23,17 +23,15 @@ As capturas vão para `qa/`, fora do Git.
 
 ## Lighthouse móvel
 
-Medido em servidor local, com gzip e 4G simulado. Para tirar o `noindex`, a cópia medida tinha um registro de incorporação de teste. Acessibilidade, boas práticas e SEO deram 100 em todas, menos o SEO do Cartier.
+Medido em servidor local, com gzip e 4G simulado. Para tirar o `noindex`, a cópia medida tinha um registro de incorporação de teste. Acessibilidade, boas práticas e SEO deram 100 em todas.
 
 | Página | Desempenho | LCP |
 |---|---|---|
 | Home | 100 | 1,4 s |
 | Casablanca | 99 | 2,0 s |
-| Cartier | 100 | 1,7 s |
 | A N3 | 100 | 1,4 s |
 | As outras oito | 100 | até 0,9 s |
 
-- **Cartier:** SEO 69 enquanto a página estiver com `noindex`, por falta de dado. É de propósito.
 - **Home:** o Lighthouse roda sem placa de vídeo, então mede a versão com a planta. Com o 3D ligado nessa máquina, a nota era 68. O 3D precisa ser medido em aparelho.
 
 ## Falta conferir em aparelho
@@ -46,7 +44,7 @@ Medido em servidor local, com gzip e 4G simulado. Para tirar o `noindex`, a cóp
 
 ## O que ainda trava a publicação
 
-Doze respostas da N3. `pnpm build` mostra a lista atual.
+Sete respostas da N3. `pnpm build` mostra a lista atual.
 
 **Casablanca**
 1. Número do registro de incorporação
@@ -56,16 +54,10 @@ Doze respostas da N3. `pnpm build` mostra a lista atual.
 5. A convenção permite aluguel por temporada?
 6. Quem atende depois da entrega, e com quais prazos de garantia?
 
-**Cartier**
-
-7. Situação: lançamento, em obra ou entregue
-8. Número de unidades
-9. Previsão de entrega
-10. Número do registro de incorporação
-11. Cartório do registro
-
 **Site**
 
-12. Por quanto tempo a N3 guarda o cadastro do corretor
+7. Por quanto tempo a N3 guarda o cadastro do corretor
 
-Se o Cartier demorar, dá para lançar sem ele: são cinco itens a menos.
+## Cartier, fora do lançamento
+
+Saiu do site em 28 de dezembro de 2026. Os dados estão em `src/config/guardados.ts`, com o passo a passo para voltar. Faltam situação, número de unidades, previsão de entrega, número do registro e cartório.
